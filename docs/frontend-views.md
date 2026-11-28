@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#25), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
+This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#26), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
 
 The goal of the frontend application is to provide a fast, accessible, and responsive browser interface where users can search for accommodations, filter options, inspect property details, simulate a reservation, and manage their bookings using local mock data and in-memory application state.
 
@@ -44,21 +44,37 @@ Prior to feature development, the repository consisted of a minimal, framework-f
 - Added reservation statistics (Total, Confirmed, Cancelled), status filtering, detailed booking cards, and a confirmation dialog prior to cancellation.
 - Configured non-destructive cancellation: cancelling updates a booking's status from `confirmed` to `cancelled`, preserves the record in history, and immediately releases the occupied dates for future bookings.
 
+### 3.5 Registration & Authentication UI (Issue #26)
+
+- Implemented the Sign in (`/login`) and Create account (`/register`) views.
+- Introduced shared authentication state through React Context (`AuthProvider` in `AuthContext.tsx`).
+- Added registration and login validation in `auth.ts`.
+- Implemented temporary demonstration account registration and credential verification.
+- Added password confirmation and reusable password visibility controls.
+- Added duplicate email validation and authentication error feedback.
+- Updated the main navigation to display account actions and the signed-in user's name.
+- Implemented sign-out functionality.
+- Added automated tests for registration, login, validation, and demonstration account handling.
+- Preserved the existing booking state and public accommodation browsing functionality.
+
+Authentication currently uses temporary frontend state. Backend API integration and server-side authorization are planned for Issue #31.
+
 ---
 
 ## 4. Application Views & Current Status
 
-Following **Concept A (Traditional Search & Card-List Flow)**, the application comprises **6 core views** covering the complete end-to-end booking journey:
+Following **Concept A (Traditional Search & Card-List Flow)**, the application comprises 6 core booking views and 2 supporting authentication views covering the complete end-to-end booking journey:
 
-| # | View | Route | Status | Primary Purpose |
-|---|---|---|---|---|
-| 1 | **Home & Search** | `/` | Implemented (#22, #23) | Entry point to search by destination, dates, and guests, plus browse featured stays |
-| 2 | **Search Results** | `/accommodations` | Implemented (#22, #23) | Browse and filter matching accommodations in a structured card list |
-| 3 | **Accommodation Details** | `/accommodations/:id` | Implemented (#22, #23) | Inspect full property details, gallery, amenities, and calculated stay pricing |
-| 4 | **Booking Form** | `/accommodations/:id/book` | Implemented (#24) | Enter synthetic guest details, review price breakdown, and confirm a reservation |
-| 5 | **Booking Confirmation** | `/booking-confirmation/:bookingId` | Implemented (#24) | Display unique booking reference, reservation summary, and navigation actions |
-| 6 | **My Bookings** | `/my-bookings` | Implemented (#25) | View reservation history, filter by status, and cancel active bookings |
-
+| # | View | Route                              | Status                 | Primary Purpose |
+|---|---|------------------------------------|------------------------|---|
+| 1 | **Home & Search** | `/`                                | Implemented (#22, #23) | Entry point to search by destination, dates, and guests, plus browse featured stays |
+| 2 | **Search Results** | `/accommodations`                  | Implemented (#22, #23) | Browse and filter matching accommodations in a structured card list |
+| 3 | **Accommodation Details** | `/accommodations/:id`              | Implemented (#22, #23) | Inspect full property details, gallery, amenities, and calculated stay pricing |
+| 4 | **Booking Form** | `/accommodations/:id/book`         | Implemented (#24)      | Enter synthetic guest details, review price breakdown, and confirm a reservation |
+| 5 | **Booking Confirmation** | `/booking-confirmation/:bookingId` | Implemented (#24)      | Display unique booking reference, reservation summary, and navigation actions |
+| 6 | **My Bookings** | `/my-bookings`                     | Implemented (#25)      | View reservation history, filter by status, and cancel active bookings |
+| 7 | **Sign in** | `/login`                           | Implemented (#26)      | Authenticate a demonstration account |
+| 8 | **Create account** | `/register`                     | Implemented (#26)      | Register a demonstration account |
 ---
 
 ## 5. Detailed View Specifications
@@ -92,6 +108,34 @@ Following **Concept A (Traditional Search & Card-List Flow)**, the application c
 - Displays summary counters (**Total**, **Confirmed**, **Cancelled**) and status filter controls.
 - Lists all session bookings sorted chronologically with thumbnails, stay details, prices, and status badges.
 - Allows users to inspect confirmation details, cancel confirmed bookings after an explicit confirmation prompt, or rebook cancelled properties.
+
+### 5.7 Sign in (`/login`)
+
+- Provides email and password input fields.
+- Validates required credentials before submission.
+- Supports password visibility controls.
+- Authenticates temporary accounts created during the current application session.
+- Displays clear feedback for invalid credentials.
+- Displays a temporary submitting state.
+- Redirects successfully authenticated users to Home.
+- Provides navigation to the Create account view.
+
+### 5.8 Create account (`/register`)
+
+- Provides full name, email, password, and password confirmation fields.
+- Validates name length, email format, password length, and matching passwords.
+- Prevents duplicate email registration.
+- Creates temporary demonstration accounts.
+- Automatically signs in newly registered users.
+- Provides navigation to the Sign in view.
+- Uses responsive layouts and accessible form controls.
+
+### Authentication limitations
+
+Authentication state and demonstration accounts are stored temporarily in application memory.
+Refreshing the page clears all temporary accounts and the current authentication state.
+No real personal information should be entered.
+The frontend authentication prototype does not enforce booking ownership or server-side access control. Real JWT authentication, persistent accounts, and user-specific booking authorization will be integrated with the backend in Issue #31.
 
 ---
 
