@@ -21,3 +21,14 @@ htmlcov/
 # RSA key by OpenSSL
 # (only the public key is published, not the private key)
 Backend/private_key.pem
+
+# Frontend dependencies
+Frontend/node_modules/
+
+# Frontend production build
+Frontend/dist/
+
+# Frontend environment files
+Frontend/.env
+Frontend/.env.local
+Frontend/.env.*.local
