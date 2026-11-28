@@ -140,3 +140,26 @@ The developer reviews the generated tests, executes the automated test suite, pe
 Automated tests verify frontend business logic integration using demonstration data. React views and browser interactions are verified manually.
 
 Full end-to-end verification is planned for Issue #32.
+
+### Issue #29 — Configure frontend CI build and checks
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with configuring frontend continuous integration using GitHub Actions.
+
+**AI contribution:**
+
+- Generated the frontend CI workflow configuration.
+- Suggested Node.js version and npm dependency caching.
+- Configured push, pull request, and manual workflow triggers.
+- Configured TypeScript validation, automated tests, and production build checks.
+- Provided local and GitHub Actions verification instructions.
+- Prepared CI documentation.
+
+**Human verification:**
+
+The developer reviews the workflow configuration, runs the checks locally, pushes the changes to GitHub, and verifies the GitHub Actions workflow results.
+
+**Scope and limitations:**
+
+Frontend CI runs independently of backend services and does not perform application deployment or full end-to-end testing.
