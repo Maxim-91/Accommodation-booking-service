@@ -40,6 +40,35 @@ The repository currently contains a minimal, framework-free starter template (`i
 
 ---
 
+### Implementation Status — Issue #22
+
+The frontend has been migrated from the original Vanilla JavaScript starter project to React, TypeScript, and Vite.
+
+The application uses React Router for client-side navigation and plain CSS based on the Serene Stay System design concept.
+
+The user interface is displayed in English.
+
+The following three application views have been implemented:
+
+| View | Route | Status |
+|---|---|---|
+| Home & Search | `/` | Implemented |
+| Search Results | `/accommodations` | Implemented |
+| Accommodation Details | `/accommodations/:id` | Implemented |
+| Booking Form | `/accommodations/:id/book` | Planned — Issue #24 |
+| Booking Confirmation | `/booking-confirmation/:bookingId` | Planned — Issue #24 |
+| My Bookings | `/my-bookings` | Planned — Issue #25 |
+
+Accommodation information is currently provided through local mock data based on the backend accommodation structure.
+
+Search parameters are transferred through URL query parameters. Accommodation filtering by location, price, and dates will be implemented in Issue #23.
+
+The booking action is not yet enabled. Booking functionality and booking state management will be implemented in Issue #24.
+
+Backend API integration is planned for Issue #31.
+
+---
+
 ## 3. Planned Application Views
 
 Based on **Concept A (Traditional Search & Card-List Flow)** selected in the project concept plan, the application will consist of **6 main functional views** that cover the complete accommodation booking journey without requiring a real backend or user authentication system:

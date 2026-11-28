@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {getAccommodation,activeAccommodations,money,validDates} from './data.ts';
+import type {Accommodation} from './data.ts';
+const a:Accommodation={id:1,title:'Sample',location:'Kyoto',description:'Demo',price_per_night:100,max_guests:2,is_active:true,amenities:[],images:[],rating:9,review_count:1};
+test('active listing excludes inactive stays',()=>assert.deepEqual(activeAccommodations([a,{...a,id:2,is_active:false}]),[a]));
+test('details resolve active ID',()=>assert.equal(getAccommodation([a],'1'),a));
+test('unknown or inactive ID returns undefined',()=>{assert.equal(getAccommodation([a],'99'),undefined);assert.equal(getAccommodation([{...a,is_active:false}],'1'),undefined)});
+test('price retains cents',()=>assert.match(money(100.25),/100\.25/));
+test('date order validation',()=>{assert.equal(validDates('2027-01-02','2027-01-01'),false);assert.equal(validDates('2027-01-01','2027-01-02'),true)});
