@@ -140,3 +140,15 @@ Workflow results are available in the GitHub Actions tab and in the correspondin
 - [x] All automated tests pass.
 - [x] Production build succeeds.
 - [x] Pull request checks are displayed correctly.
+
+## 9. Conclusion
+
+The main frontend user journey was successfully verified through automated business logic integration tests and manual browser testing.
+
+Frontend continuous integration was configured using GitHub Actions.
+
+Dependency installation, TypeScript validation, automated tests, and production build checks were completed successfully.
+
+Issues #28 and #29 are complete.
+
+Further frontend documentation is addressed in Issue #30.
