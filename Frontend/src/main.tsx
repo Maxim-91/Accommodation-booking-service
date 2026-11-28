@@ -30,6 +30,10 @@ import {
   BookingConfirmation
 } from "./BookingConfirmation";
 
+import {
+  MyBookings
+} from "./MyBookings";
+
 import './styles.css';
 
 function Photo({src,alt}:{src?:string;alt:string}) { const [failed,setFailed]=useState(false); return failed||!src?<div className="photo-fallback" role="img" aria-label={alt}>Image unavailable</div>:<img src={src} alt={alt} onError={()=>setFailed(true)} />; }
@@ -592,10 +596,9 @@ function App() {
             ▣ StayBooking
           </Link>
           <nav aria-label="Main navigation">
-            <NavLink to="/" end>
-              Home
-            </NavLink>
+            <NavLink to="/" end>Home</NavLink>
             <NavLink to="/accommodations">Find stays</NavLink>
+            <NavLink to="/my-bookings">My Bookings</NavLink>
           </nav>
           <span className="muted">EUR · EN</span>
         </div>
@@ -607,10 +610,8 @@ function App() {
           <Route path="/accommodations" element={<Listing />} />
           <Route path="/accommodations/:id" element={<Details />} />
           <Route path="/accommodations/:id/book" element={<BookingForm />} />
-          <Route
-            path="/booking-confirmation/:bookingId"
-            element={<BookingConfirmation />}
-          />
+          <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
+          <Route path="/my-bookings" element={<MyBookings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

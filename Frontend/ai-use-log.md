@@ -1,53 +1,65 @@
-# Tekoälyn käytön ja validoinnin loki
+# Tekoälyn käytön ja validoinnin loki (AI Use and Validation Log)
 
-| Päivä | Työkalu / malli | Käyttötarkoitus | Syötteen tietoluokka | Tuotos | Validointitapa | Päätös |
-| --- | --- | --- | --- | --- | --- | --- |
-|  |  |  | julkinen / sisäinen / kielletty |  |  | käytetty / muokattu / hylätty |
+## 1. Käytön rajat ja periaatteet (Boundaries & Guidelines)
 
-## Rajat
-
-- Älä syötä henkilötietoja, asiakastietoja, salasanoja, avaimia, suljettua lähdekoodia tai toimeksiantajan luottamuksellista aineistoa ulkoiseen palveluun.
-- Tarkista koodi, teksti, saavutettavuus, lisenssit ja turvallisuus ennen käyttöä.
-- Kirjaa myös merkittävät tilanteet, joissa päätit olla käyttämättä tekoälyä.
+- **Tietoturva:** Älä syötä henkilötietoja, asiakastietoja, salasanoja, API-avaimia, suljettua lähdekoodia tai toimeksiantajan luottamuksellista aineistoa ulkoisiin tekoälypalveluihin.
+- **Laadunvarmistus:** Tarkista aina tuotettu koodi, teksti, saavutettavuus, lisenssit ja tietoturva ennen käyttöönottoa.
+- **Kriittinen harkinta:** Kirjaa myös merkittävät tilanteet, joissa päätit olla käyttämättä tekoälyä tai hylkäsit sen ehdotuksen.
 
 ---
+
+## 2. Yhteenvetotaulukko (Summary Log)
+
+| Issue / Päivä | Työkalu / malli | Käyttötarkoitus | Syötteen tietoluokka | Tuotos | Validointitapa | Päätös |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Issue #22** | ChatGPT | Frontend-arkkitehtuuri, migraatio (JS → React + TS) ja responsiiviset näkymät | julkinen / sisäinen (projektikoodi & vaatimukset) | React-komponentit, reititys, TS-rajapinnat, mock-data, CSS ja yksikkötestit | Koodikatselmointi, sovelluksen ajo, automaattitestit ja selaintestaus | muokattu |
+| **Issue #23** | ChatGPT | Majoituskohteiden suodatuslogiikka (sijainti, hinta, päivät, henkilömäärä) | julkinen / sisäinen (projektikoodi & mock-data) | Suodatusfunktiot, saatavuusdata, validointi, CSS ja yksikkötestit | Koodikatselmointi, automaattitestit ja hakutoimintojen manuaalinen testaus | muokattu |
+| **Issue #24** | ChatGPT | Varausprosessi, tilanhallinta (Context API), hinnanlaskenta ja vahvistusnäkymä | julkinen / sisäinen (projektikoodi & suunnittelukonsepti) | Tietomallit, liiketoimintalogiikka, `BookingContext`, lomake- ja vahvistusnäkymät, CSS ja testit | Koodikatselmointi, automaattitestit, tuotantokoonti (build) ja varauspolun testaus | muokattu |
+| **Issue #25** | ChatGPT | Omat varaukset -näkymä (`/my-bookings`), peruutuslogiikka ja tilastot | julkinen / sisäinen (projektikoodi & vaatimukset) | `BookingContext`-laajennus, peruutuslogiikka, tilasuodattimet, CSS ja yksikkötestit | Koodikatselmointi, integraatio, automaattitestit ja selainkäyttäytymisen varmistus | muokattu |
+
+---
+
+## 3. Yksityiskohtaiset lokimerkinnät (Detailed Entries)
 
 ### Issue #22 — Responsive Accommodation Listing and Details
 
-**AI tool:** ChatGPT
-
-**Purpose:** Assistance with frontend architecture, migration from Vanilla JavaScript to React and TypeScript, implementation of responsive application views, and preparation of automated tests.
-
-**Input materials:** Existing project source code, frontend requirements, backend accommodation DTOs, and Stitch design concepts.
-
-**AI-assisted output:** React components, routing configuration, TypeScript interfaces, mock accommodation data, responsive CSS, and automated tests.
-
-**Student verification:** To be completed after reviewing the generated code, running the application, executing automated checks, and verifying responsive layouts in the browser.
+- **AI Tool:** ChatGPT
+- **Purpose:** Assistance with frontend architecture, migration from Vanilla JavaScript to React and TypeScript, implementation of responsive application views, and preparation of automated tests.
+- **Input Materials:** Existing project source code, frontend requirements, backend accommodation DTOs, and Stitch design concepts (no sensitive or personal data).
+- **AI-Assisted Output:** React components, React Router configuration, TypeScript interfaces, mock accommodation data, responsive CSS, and automated unit tests.
+- **Human Verification:** Reviewed generated code structure, integrated components, ran automated build/lint/test checks, and verified responsive layouts across desktop and mobile viewports in the browser.
 
 ---
 
-### Issue #23 — Accommodation filtering
+### Issue #23 — Accommodation Filtering
 
-**AI tool:** ChatGPT
-
-**Purpose:** Assistance with implementing accommodation filtering by location, price, dates, and guest capacity.
-
-**Input materials:** Current Accommodation Booking Service project archive, existing React and TypeScript frontend implementation, project requirements, and accommodation mock data.
-
-**AI-assisted output:** Filtering functions, temporary availability data, updated React components, responsive CSS, validation logic, automated test cases, and implementation instructions.
-
-**Student verification:** To be completed after reviewing the generated code, running automated checks, and manually testing the search functionality in the browser.
+- **AI Tool:** ChatGPT
+- **Purpose:** Assistance with implementing multi-criteria accommodation filtering by location, price range, check-in/check-out dates, and guest capacity.
+- **Input Materials:** Current project source code, existing React/TypeScript frontend implementation, project requirements, and accommodation mock data.
+- **AI-Assisted Output:** Pure filtering functions (`filters.ts`), temporary availability dataset (`availability.ts`), updated UI components, input validation logic, responsive CSS, and automated test cases (`filters.test.ts`).
+- **Human Verification:** Reviewed code logic, executed automated test suites, and manually verified edge cases (overlapping dates, price boundaries, filter resets) in the browser.
 
 ---
 
-### Issue #24 — Booking flow and booking state management
+### Issue #24 — Booking Flow and Booking State Management
 
-**AI tool:** ChatGPT
+- **AI Tool:** ChatGPT
+- **Purpose:** Assistance with implementing the end-to-end booking flow, booking confirmation view, centralized session state management, price calculation, and availability updates.
+- **Input Materials:** Existing frontend codebase, Issue #23 filtering implementation, mock data, project requirements, and UI design concepts.
+- **AI-Assisted Output:** Booking data models, business logic (`booking.ts`), React Context provider (`BookingContext.tsx`), Booking Form and Booking Confirmation components, responsive CSS, and automated unit tests.
+- **Human Verification:** Reviewed generated logic, ran automated tests, verified the production build, and manually tested the complete booking journey and double-booking prevention in the browser.
 
-**Purpose:** Assistance with implementing the booking flow, booking confirmation, booking state management, price calculation, validation, and accommodation availability updates.
+---
 
-**Input materials:** Existing StayBooking frontend implementation, Issue #23 filtering functionality, accommodation mock data, project requirements, and frontend design concepts.
+### Issue #25 — My Bookings View and Cancellation
 
-**AI-assisted output:** Booking data models, booking business logic, React Context provider, Booking Form, Booking Confirmation, responsive CSS, automated test cases, and implementation instructions.
-
-**Student verification:** To be completed after reviewing the generated code, running automated tests, verifying the production build, and manually testing the booking journey in the browser.
+- **AI Tool:** ChatGPT
+- **Purpose:** Assistance with implementing the My Bookings view (`/my-bookings`), non-destructive booking cancellation logic, shared state updates, responsive styling, and automated tests.
+- **Input Materials:** Existing `BookingContext` and booking models, Issue #24 implementation, and project requirements.
+- **AI-Assisted Output:**
+  - Extended `BookingContext` with a `cancelBooking` method.
+  - Implemented the `MyBookings` component with reservation statistics and status filters (*All*, *Confirmed*, *Cancelled*).
+  - Added responsive card layouts and confirmation prompts for destructive cancellation actions.
+  - Prepared automated unit tests covering cancellation state transitions and date release logic.
+- **Human Verification:** Reviewed and adapted the suggested TypeScript/React code, integrated it into the project, ran automated unit tests, and manually verified cancellation and availability updates in the browser.
+- **Scope & Limitations:** Uses temporary in-memory React state; user authentication, persistent database storage, and backend API integration are outside the scope of this issue (planned for Issue #31).
