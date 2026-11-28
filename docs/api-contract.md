@@ -96,6 +96,23 @@ Authenticated requests use the following header:
 
 Invalid or missing authentication results in `401 Unauthorized`.
 
+### Implementation alignment note — Issue #26
+
+The current frontend authentication UI uses temporary demonstration accounts and does not send requests to the backend.
+
+The existing FastAPI authentication controller currently exposes:
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+
+The registration endpoint accepts `full_name`, `email`, and `password`.
+
+The login endpoint accepts `email` and `password` and returns `access_token` and `token_type`.
+
+The existing planned `/api/v1/auth` paths and current-user endpoint must be reconciled with the implemented backend during Issue #31.
+
+The frontend-only `confirmPassword` field is used for form validation and must not be included in the backend registration request.
+
 ## 5. Booking endpoints
 
 | Method | Endpoint                | Description                      | Access        |

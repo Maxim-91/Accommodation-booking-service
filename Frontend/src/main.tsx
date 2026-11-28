@@ -34,6 +34,19 @@ import {
   MyBookings
 } from "./MyBookings";
 
+import {
+  AuthProvider,
+  useAuth
+} from "./AuthContext";
+
+import {
+  Login
+} from "./Login";
+
+import {
+  Register
+} from "./Register";
+
 import './styles.css';
 
 function Photo({src,alt}:{src?:string;alt:string}) { const [failed,setFailed]=useState(false); return failed||!src?<div className="photo-fallback" role="img" aria-label={alt}>Image unavailable</div>:<img src={src} alt={alt} onError={()=>setFailed(true)} />; }
@@ -576,6 +589,63 @@ function Details() {
 
 function NotFound(){return <section className="panel"><h1>Page or accommodation not found</h1><Link className="button" to="/accommodations">Browse stays</Link></section>}
 
+function AuthNavigation() {
+  const {
+    user,
+    logout
+  } = useAuth();
+
+  if (user) {
+    return (
+      <div className="auth-navigation">
+
+        <span
+          className="auth-user"
+          role="status"
+        >
+          Signed in as
+          {" "}
+          <strong>
+            {user.full_name}
+          </strong>
+        </span>
+
+        <button
+          type="button"
+          className="button-secondary"
+          onClick={logout}
+        >
+          Sign out
+        </button>
+
+      </div>
+    );
+  }
+
+  return (
+    <nav
+      className="auth-navigation"
+      aria-label="Account navigation"
+    >
+
+      <NavLink
+        className="auth-login-link"
+        to="/login"
+      >
+        Sign in
+      </NavLink>
+
+      <NavLink
+        className="button auth-register-link"
+        to="/register"
+      >
+        Create account
+      </NavLink>
+
+    </nav>
+  );
+}
+
 function App() {
   const { pathname, search } = useLocation();
 
@@ -600,7 +670,11 @@ function App() {
             <NavLink to="/accommodations">Find stays</NavLink>
             <NavLink to="/my-bookings">My Bookings</NavLink>
           </nav>
-          <span className="muted">EUR · EN</span>
+
+           <div className="header-account">
+            <span className="muted">EUR · EN</span>
+            <AuthNavigation />
+           </div>
         </div>
       </header>
 
@@ -612,6 +686,8 @@ function App() {
           <Route path="/accommodations/:id/book" element={<BookingForm />} />
           <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
           <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
@@ -624,12 +700,14 @@ function App() {
   );
 }
 
-createRoot(
-  document.getElementById("root")!
-).render(
+
+createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <BookingProvider>
-      <App />
-    </BookingProvider>
+    <AuthProvider>
+      <BookingProvider>
+        <App />
+      </BookingProvider>
+    </AuthProvider>
   </BrowserRouter>
 );
+

@@ -63,3 +63,28 @@
   - Prepared automated unit tests covering cancellation state transitions and date release logic.
 - **Human Verification:** Reviewed and adapted the suggested TypeScript/React code, integrated it into the project, ran automated unit tests, and manually verified cancellation and availability updates in the browser.
 - **Scope & Limitations:** Uses temporary in-memory React state; user authentication, persistent database storage, and backend API integration are outside the scope of this issue (planned for Issue #31).
+
+### Issue #26 — Implement registration and login UI
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with implementing responsive registration and login views, form validation, demonstration authentication logic, shared authentication state, and automated tests.
+
+**AI contribution:**
+
+- Reviewed the existing frontend architecture and backend authentication DTOs.
+- Suggested authentication data models and validation rules.
+- Provided example React and TypeScript implementation.
+- Suggested temporary account handling and React Context-based authentication state.
+- Provided reusable password visibility controls.
+- Suggested registration and login routes and account navigation.
+- Provided responsive CSS and automated test examples.
+- Identified differences between the planned API contract and implemented backend endpoints.
+
+**Human verification:**
+
+The developer reviews the implementation, integrates the code into the existing project, runs automated checks, and verifies registration, login, logout, navigation, and responsive behaviour.
+
+**Scope and limitations:**
+
+Authentication is implemented as a frontend demonstration using temporary application state. Real JWT authentication, persistent accounts, and server-side authorization are outside the scope of this issue and will be addressed during backend integration.
