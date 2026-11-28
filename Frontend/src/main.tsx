@@ -652,20 +652,24 @@ function getPageTitle(pathname: string): string {
 }
 
 function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const previousPathname = React.useRef(pathname);
 
   React.useEffect(() => {
     const heading = document.querySelector("#main h1")?.textContent?.trim();
+
     document.title = `${heading || getPageTitle(pathname)} | StayBooking`;
 
     if (previousPathname.current !== pathname) {
       window.scrollTo(0, 0);
-      document.getElementById("main")?.focus({ preventScroll: true });
+
+      document
+        .getElementById("main")
+        ?.focus({ preventScroll: true });
     }
 
     previousPathname.current = pathname;
-  }, [pathname]);
+  }, [pathname, search]);
 
   return (
     <>

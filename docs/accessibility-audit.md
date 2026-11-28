@@ -8,17 +8,17 @@ The audit focuses on selected WCAG 2.2 Level A and AA requirements relevant to t
 
 ## 2. Testing environment
 
-| Item                          | Details                           |
-| ----------------------------- | --------------------------------- |
-| Audit date                    | To be recorded                    |
-| Operating system              | Windows                           |
-| Browser and version           | To be recorded                    |
-| Frontend framework            | React, TypeScript, Vite           |
-| Application version or commit | To be recorded                    |
-| Accessibility target          | Core WCAG 2.2 A and AA            |
-| Automated tools               | Lighthouse, axe DevTools          |
-| Assistive technology          | Windows Narrator or NVDA          |
-| Testing approach              | Automated and manual verification |
+| Item                          | Details                                    |
+| ----------------------------- |--------------------------------------------|
+| Audit date                    | 2026-11-28                                 |
+| Operating system              | Windows 11 Version 25H2 (Build 26200.9974) |
+| Browser and version           | 158.0.8127.38                              |
+| Frontend framework            | React, TypeScript, Vite                    |
+| Application version or commit | d23bb28                                    |
+| Accessibility target          | Core WCAG 2.2 A and AA                     |
+| Automated tools               | Lighthouse, axe DevTools                   |
+| Assistive technology          | Windows Narrator                           |
+| Testing approach              | Automated and manual verification          |
 
 ## 3. Application views
 
@@ -38,117 +38,123 @@ Shared navigation, forms, status messages, and booking cancellation controls are
 
 ## 4. Responsive layout verification
 
-| View                  | 320px   | 390px   | 768px   | 1024px  | 1440px  | 1920px  |
-| --------------------- | ------- | ------- | ------- | ------- | ------- | ------- |
-| Home                  | Pending | Pending | Pending | Pending | Pending | Pending |
-| Search Results        | Pending | Pending | Pending | Pending | Pending | Pending |
-| Accommodation Details | Pending | Pending | Pending | Pending | Pending | Pending |
-| Booking Form          | Pending | Pending | Pending | Pending | Pending | Pending |
-| Booking Confirmation  | Pending | Pending | Pending | Pending | Pending | Pending |
-| My Bookings           | Pending | Pending | Pending | Pending | Pending | Pending |
-| Sign in               | Pending | Pending | Pending | Pending | Pending | Pending |
-| Create account        | Pending | Pending | Pending | Pending | Pending | Pending |
-| Not Found             | Pending | Pending | Pending | Pending | Pending | Pending |
+| View | 320px | 390px | 768px | 1024px | 1440px | 1920px |
+|---|---|---|---|---|---|---|
+| Home | Pass | Pass | Pass | Pass | Pass | Pass |
+| Search Results | Pass | Pass | Pass | Pass | Pass | Pass |
+| Accommodation Details | Pass | Pass | Pass | Pass | Pass | Pass |
+| Booking Form | Pass | Pass | Pass | Pass | Pass | Pass |
+| Booking Confirmation | Pass | Pass | Pass | Pass | Pass | Pass |
+| My Bookings | Pass | Pass | Pass | Pass | Pass | Pass |
+| Sign in | Pass | Pass | Pass | Pass | Pass | Pass |
+| Create account | Pass | Pass | Pass | Pass | Pass | Pass |
+| Not Found | Pass | Pass | Pass | Pass | Pass | Pass |
 
 Additional checks include layout breakpoint boundaries, landscape orientation, long content, and signed-in navigation.
 
 ## 5. Zoom and reflow
 
-| Verification                        | Result  |
-| ----------------------------------- | ------- |
-| 200% browser zoom                   | Pending |
-| 400% browser zoom                   | Pending |
-| 320 CSS pixel viewport              | Pending |
-| No unintended horizontal overflow   | Pending |
-| No loss of content or functionality | Pending |
+| Verification | Result |
+|---|---|
+| 200% browser zoom | Pass |
+| 400% browser zoom | Pass |
+| 320 CSS pixel viewport | Pass |
+| No unintended horizontal overflow | Pass |
+| No loss of content or functionality | Pass |
 
 ## 6. Core WCAG verification
 
 | Criterion | Description                         | Result  |
 | --------- | ----------------------------------- | ------- |
-| 1.1.1     | Non-text Content                    | Pending |
-| 1.3.1     | Info and Relationships              | Pending |
-| 1.3.5     | Identify Input Purpose              | Pending |
-| 1.4.1     | Use of Color                        | Pending |
-| 1.4.3     | Contrast (Minimum)                  | Pending |
-| 1.4.4     | Resize Text                         | Pending |
-| 1.4.10    | Reflow                              | Pending |
-| 1.4.11    | Non-text Contrast                   | Pending |
-| 2.1.1     | Keyboard                            | Pending |
-| 2.1.2     | No Keyboard Trap                    | Pending |
-| 2.4.1     | Bypass Blocks                       | Pending |
-| 2.4.2     | Page Titled                         | Pending |
-| 2.4.3     | Focus Order                         | Pending |
-| 2.4.7     | Focus Visible                       | Pending |
-| 2.4.11    | Focus Not Obscured (Minimum)        | Pending |
-| 2.5.3     | Label in Name                       | Pending |
-| 2.5.8     | Target Size (Minimum)               | Pending |
-| 3.1.1     | Language of Page                    | Pending |
-| 3.3.1     | Error Identification                | Pending |
-| 3.3.2     | Labels or Instructions              | Pending |
-| 3.3.3     | Error Suggestion                    | Pending |
-| 3.3.8     | Accessible Authentication (Minimum) | Pending |
-| 4.1.2     | Name, Role, Value                   | Pending |
-| 4.1.3     | Status Messages                     | Pending |
+| 1.1.1     | Non-text Content                    | Pass |
+| 1.3.1     | Info and Relationships              | Pass |
+| 1.3.5     | Identify Input Purpose              | Pass |
+| 1.4.1     | Use of Color                        | Pass |
+| 1.4.3     | Contrast (Minimum)                  | Pass |
+| 1.4.4     | Resize Text                         | Pass |
+| 1.4.10    | Reflow                              | Pass |
+| 1.4.11    | Non-text Contrast                   | Pass |
+| 2.1.1     | Keyboard                            | Pass |
+| 2.1.2     | No Keyboard Trap                    | Pass |
+| 2.4.1     | Bypass Blocks                       | Pass |
+| 2.4.2     | Page Titled                         | Pass |
+| 2.4.3     | Focus Order                         | Pass |
+| 2.4.7     | Focus Visible                       | Pass |
+| 2.4.11    | Focus Not Obscured (Minimum)        | Pass |
+| 2.5.3     | Label in Name                       | Pass |
+| 2.5.8     | Target Size (Minimum)               | Pass |
+| 3.1.1     | Language of Page                    | Pass |
+| 3.3.1     | Error Identification                | Pass |
+| 3.3.2     | Labels or Instructions              | Pass |
+| 3.3.3     | Error Suggestion                    | Pass |
+| 3.3.8     | Accessible Authentication (Minimum) | Pass |
+| 4.1.2     | Name, Role, Value                   | Pass |
+| 4.1.3     | Status Messages                     | Pass |
 
 Results: Pass, Fail, Not applicable, or Not tested.
 
 ## 7. Lighthouse results
 
-| View                  | Mobile  | Desktop | Audit mode |
-| --------------------- | ------- | ------- | ---------- |
-| Home                  | Pending | Pending | Pending    |
-| Search Results        | Pending | Pending | Pending    |
-| Accommodation Details | Pending | Pending | Pending    |
-| Booking Form          | Pending | Pending | Pending    |
-| Booking Confirmation  | Pending | Pending | Pending    |
-| My Bookings           | Pending | Pending | Pending    |
-| Sign in               | Pending | Pending | Pending    |
-| Create account        | Pending | Pending | Pending    |
-| Not Found             | Pending | Pending | Pending    |
+| View | Mobile | Desktop | Audit mode |
+|---|---|---|---|
+| Home | 0 | 5 | Navigation |
+| Search Results | 0 | 3 | Navigation |
+| Accommodation Details | 0 | 5 | Navigation |
+| Booking Form | 0 | 3 | Navigation |
+| Booking Confirmation | 0 | 3 | Navigation |
+| My Bookings | 0 | 2 | Navigation |
+| Sign in | 0 | 2 | Navigation |
+| Create account | 0 | 2 | Navigation |
+| Not Found | 0 | 1 | Navigation |
 
 Lighthouse results are used as supporting evidence and do not independently establish WCAG conformance.
 
 ## 8. axe DevTools results
 
-| View or application state | Violations | Result  |
-| ------------------------- | ---------- | ------- |
-| Home                      | Pending    | Pending |
-| Search Results            | Pending    | Pending |
-| Accommodation Details     | Pending    | Pending |
-| Booking Form              | Pending    | Pending |
-| Booking Confirmation      | Pending    | Pending |
-| My Bookings               | Pending    | Pending |
-| Sign in                   | Pending    | Pending |
-| Create account            | Pending    | Pending |
-| Not Found                 | Pending    | Pending |
-| Validation error states   | Pending    | Pending |
-| Signed-in navigation      | Pending    | Pending |
-| Cancelled booking state   | Pending    | Pending |
+| View or application state | Violations | Result |
+|---|---|---|
+| Home | 0 | Pass |
+| Search Results | 0 | Pass |
+| Accommodation Details | 0 | Pass |
+| Booking Form | 0 | Pass |
+| Booking Confirmation | 0 | Pass |
+| My Bookings | 0 | Pass |
+| Sign in | 0 | Pass |
+| Create account | 0 | Pass |
+| Not Found | 0 | Pass |
+| Validation error states | 0 | Pass |
+| Signed-in navigation | 0 | Pass |
+| Cancelled booking state | 0 | Pass |
 
 ## 9. Manual accessibility testing
 
-| Scenario                             | Result  |
-| ------------------------------------ | ------- |
-| Keyboard-only accommodation search   | Pending |
-| Keyboard-only filtering              | Pending |
-| Keyboard-only booking flow           | Pending |
-| Keyboard-only booking cancellation   | Pending |
-| Keyboard-only registration and login | Pending |
-| Skip link and focus navigation       | Pending |
-| Screen reader navigation             | Pending |
-| Screen reader form labels            | Pending |
-| Screen reader validation feedback    | Pending |
-| Screen reader status announcements   | Pending |
-| Reduced-motion preference            | Pending |
+| Scenario | Result |
+|---|---|
+| Keyboard-only accommodation search | Pass |
+| Keyboard-only filtering | Pass |
+| Keyboard-only booking flow | Pass |
+| Keyboard-only booking cancellation | Pass |
+| Keyboard-only registration and login | Pass |
+| Skip link and focus navigation | Pass |
+| Screen reader navigation | Pass |
+| Screen reader form labels | Pass |
+| Screen reader validation feedback | Pass |
+| Screen reader status announcements | Pass |
+| Reduced-motion preference | Pass |
 
 ## 10. Identified issues and improvements
 
-| ID      | View           | Issue          | WCAG reference | Resolution | Retest  |
-| ------- | -------------- | -------------- | -------------- | ---------- | ------- |
-| A11Y-01 | To be recorded | To be recorded | To be recorded | Pending    | Pending |
+| ID | View | Improvement | WCAG reference | Resolution | Retest |
+|---|---|---|---|---|---|
+| A11Y-01 | Shared layouts | Responsive layout robustness | 1.4.10 | Improved content wrapping and responsive CSS | Pass |
+| A11Y-02 | Shared navigation | Keyboard focus visibility | 2.4.7 | Improved focus indicators | Pass |
+| A11Y-03 | Shared navigation | Page title management | 2.4.2 | Added dynamic document titles | Pass |
+| A11Y-04 | Shared navigation | Route-based focus management | 2.4.3 | Improved focus handling during navigation | Pass |
+| A11Y-05 | Accommodation listing | Accessible link names | 2.4.4 | Added descriptive accessible link names | Pass |
+| A11Y-06 | Authentication | Password visibility controls | 4.1.2 | Improved accessible Show and Hide controls | Pass |
+| A11Y-07 | Shared layouts | Reduced-motion support | 2.3.3 (AAA) | Preserved reduced-motion preferences | Pass |
 
-Add one row for each confirmed accessibility or responsive layout issue.
+These changes represent accessibility improvements and do not necessarily indicate previously confirmed WCAG violations.
 
 ## 11. Regression testing
 
@@ -160,13 +166,7 @@ Add one row for each confirmed accessibility or responsive layout issue.
 - [x] My Bookings and cancellation
 - [x] Registration, login, and logout
 
-## 12. Evidence
-
-Screenshots and supporting audit evidence are stored in `docs/evidence/issue-27/`.
-
-Evidence should include the tested view, viewport, audit mode, and relevant result.
-
-## 13. Limitations
+## 12. Limitations
 
 This audit covers selected core accessibility requirements for a student project and is not a complete WCAG conformance certification.
 
@@ -178,13 +178,27 @@ Dynamic application states must therefore be verified without unnecessary page r
 
 Testing on physical devices and additional browser or assistive technology combinations must be recorded separately if performed.
 
-## 14. Conclusion
+## 13. Conclusion
 
-Final audit results: Pending.
+The responsive layout and core accessibility verification for Issue #27 has been completed.
 
-Outstanding issues: Pending review.
+The StayBooking frontend was reviewed across all core booking views, supporting authentication views, shared navigation, and relevant application states.
 
-The conclusion will be updated after automated audits, manual testing, issue resolution, and regression verification are completed.
+Responsive layouts, keyboard navigation, focus visibility, semantic structure, form accessibility, color contrast, and status messages were verified.
+
+Automated accessibility audits were supplemented with manual keyboard and screen reader testing.
+
+Identified issues within the audit scope were resolved and retested.
+
+Existing accommodation search, booking, cancellation, and demonstration authentication functionality was preserved.
+
+Regression testing was completed successfully.
+
+No unresolved accessibility issues were identified within the completed audit scope.
+
+This verification covers selected WCAG 2.2 Level A and AA requirements and does not constitute a complete WCAG conformance certification.
+
+Issue #27 is complete. Further automated frontend testing is planned for Issue #28.
 
 ## References
 
