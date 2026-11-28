@@ -37,3 +37,17 @@
 **AI-assisted output:** Filtering functions, temporary availability data, updated React components, responsive CSS, validation logic, automated test cases, and implementation instructions.
 
 **Student verification:** To be completed after reviewing the generated code, running automated checks, and manually testing the search functionality in the browser.
+
+---
+
+### Issue #24 — Booking flow and booking state management
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with implementing the booking flow, booking confirmation, booking state management, price calculation, validation, and accommodation availability updates.
+
+**Input materials:** Existing StayBooking frontend implementation, Issue #23 filtering functionality, accommodation mock data, project requirements, and frontend design concepts.
+
+**AI-assisted output:** Booking data models, booking business logic, React Context provider, Booking Form, Booking Confirmation, responsive CSS, automated test cases, and implementation instructions.
+
+**Student verification:** To be completed after reviewing the generated code, running automated tests, verifying the production build, and manually testing the booking journey in the browser.

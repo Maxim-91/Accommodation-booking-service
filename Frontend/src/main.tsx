@@ -16,7 +16,22 @@ import {
 } from "./filters";
 
 import type {Accommodation} from './data';
+
+import {
+  BookingProvider,
+  useBookings
+} from "./BookingContext";
+
+import {
+  BookingForm
+} from "./BookingForm";
+
+import {
+  BookingConfirmation
+} from "./BookingConfirmation";
+
 import './styles.css';
+
 function Photo({src,alt}:{src?:string;alt:string}) { const [failed,setFailed]=useState(false); return failed||!src?<div className="photo-fallback" role="img" aria-label={alt}>Image unavailable</div>:<img src={src} alt={alt} onError={()=>setFailed(true)} />; }
 
 function SearchForm() {
@@ -316,7 +331,8 @@ function FilterSidebar() {
       </p>
 
       <p className="filter-help">
-        Availability is based on sample booking data.
+        Availability is based on sample booking periods
+        and reservations created during the current session.
       </p>
     </aside>
   );
@@ -326,15 +342,17 @@ function FilterSidebar() {
 function Listing() {
   const { search } = useLocation();
   const [params, setParams] = useSearchParams();
+  const { periods } = useBookings();
   const filters = readFilters(params);
   const error = validateFilters(filters);
 
   const items = error
-    ? []
-    : filterAccommodations(
-        accommodations,
-        filters
-      );
+  ? []
+  : filterAccommodations(
+      accommodations,
+      filters,
+      periods
+    );
 
   const hasFilters = Boolean(
     filters.location ||
@@ -425,8 +443,8 @@ function Listing() {
 
           <p className="notice">
             Sample accommodation data.
-            Availability is based on demonstration
-            booking periods.
+            Availability is based on sample booking periods
+            and reservations created during the current session.
           </p>
 
           {error ? (
@@ -488,7 +506,129 @@ function Listing() {
   );
 }
 
-function Details(){const {id}=useParams();const {search}=useLocation();const a=getAccommodation(accommodations,id||'');if(!a)return <NotFound/>;return <><Link className="back" to={'/accommodations'+search}>← Back to search results</Link><div className="detail-title"><div><p className="eyebrow">Accommodation details</p><h1>{a.title}</h1><p>{a.location}</p></div><span className="rating">{a.rating.toFixed(1)} / 10</span></div><div className="gallery" key={a.id}>{a.images.slice(0,4).map((src,i)=><Photo key={i} src={src} alt={'Illustrative view '+(i+1)+' of '+a.title}/>)}</div><div className="detail-layout"><section><h2>About this property</h2><p>{a.description}</p><p>Up to {a.max_guests} guests</p><h2>Amenities</h2><ul className="tags">{a.amenities.map(x=><li key={x.id}>{x.name}</li>)}</ul><h2>Location</h2><p>{a.location}</p><p className="muted">Illustrative accommodation and sample rating data.</p></section><aside className="panel booking"><h2>Starting from</h2><strong className="big-price">{money(a.price_per_night)}</strong> / night<p>Booking will be available in the next development stage.</p><button disabled>Book now — coming soon</button></aside></div></>}
+function Details() {
+  const { id } = useParams();
+  const { search } = useLocation();
+  const a = getAccommodation(accommodations, id || '');
+
+  if (!a) return <NotFound />;
+
+  return (
+    <>
+      <Link className="back" to={'/accommodations' + search}>
+        ← Back to search results
+      </Link>
+
+      <div className="detail-title">
+        <div>
+          <p className="eyebrow">Accommodation details</p>
+          <h1>{a.title}</h1>
+          <p>{a.location}</p>
+        </div>
+        <span className="rating">{a.rating.toFixed(1)} / 10</span>
+      </div>
+
+      <div className="gallery" key={a.id}>
+        {a.images.slice(0, 4).map((src, i) => (
+          <Photo
+            key={i}
+            src={src}
+            alt={'Illustrative view ' + (i + 1) + ' of ' + a.title}
+          />
+        ))}
+      </div>
+
+      <div className="detail-layout">
+        <section>
+          <h2>About this property</h2>
+          <p>{a.description}</p>
+          <p>Up to {a.max_guests} guests</p>
+
+          <h2>Amenities</h2>
+          <ul className="tags">
+            {a.amenities.map((x) => (
+              <li key={x.id}>{x.name}</li>
+            ))}
+          </ul>
+
+          <h2>Location</h2>
+          <p>{a.location}</p>
+          <p className="muted">Illustrative accommodation and sample rating data.</p>
+        </section>
+
+        <aside className="panel booking">
+          <h2>Starting from</h2>
+          <strong className="big-price">{money(a.price_per_night)}</strong> / night
+          <p>Select your dates and complete your reservation.</p>
+          <Link className="button" to={`/accommodations/${a.id}/book${search}`}>
+            Book now
+          </Link>
+          <p className="muted">No real payment required.</p>
+        </aside>
+      </div>
+    </>
+  );
+}
+
 function NotFound(){return <section className="panel"><h1>Page or accommodation not found</h1><Link className="button" to="/accommodations">Browse stays</Link></section>}
-function App(){const {pathname,search}=useLocation();React.useEffect(()=>{window.scrollTo(0,0);document.getElementById('main')?.focus();},[pathname,search]);return <><a className="skip" href="#main">Skip to content</a><header><div className="header-inner"><Link className="brand" to="/">▣ StayBooking</Link><nav aria-label="Main navigation"><NavLink to="/" end>Home</NavLink><NavLink to="/accommodations">Find stays</NavLink></nav><span className="muted">EUR · EN</span></div></header><main id="main" tabIndex={-1}><Routes><Route path="/" element={<Home/>}/><Route path="/accommodations" element={<Listing/>}/><Route path="/accommodations/:id" element={<Details/>}/><Route path="*" element={<NotFound/>}/></Routes></main><footer><strong>StayBooking</strong><span>Student project · Sample accommodation data</span></footer></>}
-createRoot(document.getElementById('root')!).render(<BrowserRouter><App/></BrowserRouter>);
+
+function App() {
+  const { pathname, search } = useLocation();
+
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+    document.getElementById('main')?.focus();
+  }, [pathname, search]);
+
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+
+      <header>
+        <div className="header-inner">
+          <Link className="brand" to="/">
+            ▣ StayBooking
+          </Link>
+          <nav aria-label="Main navigation">
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+            <NavLink to="/accommodations">Find stays</NavLink>
+          </nav>
+          <span className="muted">EUR · EN</span>
+        </div>
+      </header>
+
+      <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/accommodations" element={<Listing />} />
+          <Route path="/accommodations/:id" element={<Details />} />
+          <Route path="/accommodations/:id/book" element={<BookingForm />} />
+          <Route
+            path="/booking-confirmation/:bookingId"
+            element={<BookingConfirmation />}
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+
+      <footer>
+        <strong>StayBooking</strong>
+        <span>Student project · Sample accommodation data</span>
+      </footer>
+    </>
+  );
+}
+
+createRoot(
+  document.getElementById("root")!
+).render(
+  <BrowserRouter>
+    <BookingProvider>
+      <App />
+    </BookingProvider>
+  </BrowserRouter>
+);
