@@ -25,6 +25,46 @@ Each course focuses on a different part of the same application and adds its own
 
 ---
 
+## Frontend Quick Start
+
+The current StayBooking frontend can be started independently of the backend.
+
+Requirements:
+
+- Node.js 24.x
+- npm
+- Git
+- A modern web browser
+
+From the repository root, run:
+
+```bash
+cd Frontend
+npm ci
+npm start
+```
+
+Open the application at:
+
+http://127.0.0.1:8080/
+
+Run frontend verification:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+The frontend currently uses mock accommodation data and temporary in-memory booking and authentication state.
+
+Backend API integration is planned for Issue #31.
+
+For detailed installation, architecture, usage, and testing instructions, see [Frontend Documentation](FrontendDoc.md).
+
+---
+
+---
 ## Full Stack -sovelluskehitys: Frontend
 *(Full Stack Application Development: Frontend)*
 
