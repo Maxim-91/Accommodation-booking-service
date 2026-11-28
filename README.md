@@ -15,8 +15,13 @@ Each course focuses on a different part of the same application and adds its own
 
 ## Documentation
 
-- [Backend setup, migrations, API and tests](BackendDoc.md)
-- [Contributing and Git Workflow](CONTRIBUTING.md)
+- **[Frontend setup, architecture, usage and tests](FrontendDoc.md)**
+- **[Backend setup, migrations, API and tests](BackendDoc.md)**
+- **[Contributing and Git Workflow](CONTRIBUTING.md)**
+- [Frontend views and architecture](docs/frontend-views.md)
+- [Frontend testing and continuous integration](docs/frontend-testing.md)
+- [Responsive layout and accessibility audit](docs/accessibility-audit.md)
+- [API contract](docs/api-contract.md)
 
 ---
 
