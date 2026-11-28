@@ -69,6 +69,48 @@ Backend API integration is planned for Issue #31.
 
 ---
 
+## Implementation Status — Issue #23
+
+Accommodation filtering is implemented in the Home and Search Results views.
+
+### Supported search criteria
+
+- Destination and location.
+- Minimum nightly price.
+- Maximum nightly price.
+- Check-in and check-out dates.
+- Guest capacity.
+
+Multiple search criteria can be applied simultaneously.
+
+### Search functionality
+
+- Case-insensitive and partial location matching.
+- Inclusive minimum and maximum price boundaries.
+- Date availability and booking overlap checks.
+- Search criteria validation.
+- Dynamic search result count.
+- Active filter indicators.
+- Price filter reset.
+- Reset all filters functionality.
+- Empty search results and validation error states.
+
+Search criteria are stored in URL query parameters and preserved when navigating between Search Results and Accommodation Details.
+
+### Data and implementation
+
+Filtering logic is separated from React components in `Frontend/src/filters.ts`.
+
+Temporary accommodation availability data is defined in `Frontend/src/availability.ts`.
+
+Automated filtering and availability tests are defined in `Frontend/src/filters.test.ts`.
+
+Booking creation and booking state management are planned for Issue #24.
+
+Backend API integration is planned for Issue #31.
+
+---
+
 ## 3. Planned Application Views
 
 Based on **Concept A (Traditional Search & Card-List Flow)** selected in the project concept plan, the application will consist of **6 main functional views** that cover the complete accommodation booking journey without requiring a real backend or user authentication system:

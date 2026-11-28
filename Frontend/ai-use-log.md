@@ -23,3 +23,17 @@
 **AI-assisted output:** React components, routing configuration, TypeScript interfaces, mock accommodation data, responsive CSS, and automated tests.
 
 **Student verification:** To be completed after reviewing the generated code, running the application, executing automated checks, and verifying responsive layouts in the browser.
+
+---
+
+### Issue #23 — Accommodation filtering
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with implementing accommodation filtering by location, price, dates, and guest capacity.
+
+**Input materials:** Current Accommodation Booking Service project archive, existing React and TypeScript frontend implementation, project requirements, and accommodation mock data.
+
+**AI-assisted output:** Filtering functions, temporary availability data, updated React components, responsive CSS, validation logic, automated test cases, and implementation instructions.
+
+**Student verification:** To be completed after reviewing the generated code, running automated checks, and manually testing the search functionality in the browser.
