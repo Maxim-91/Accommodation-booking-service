@@ -2,9 +2,11 @@
 
 ## 1. Purpose
 
-This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#28), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
+This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#30), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
 
 The goal of the frontend application is to provide a fast, accessible, and responsive browser interface where users can search for accommodations, filter options, inspect property details, simulate a reservation, and manage their bookings using local mock data and in-memory application state.
+
+Frontend installation, configuration, architecture, usage, testing, and build instructions are available in [Frontend Documentation](../FrontendDoc.md).
 
 ---
 
@@ -107,6 +109,36 @@ Automated tests are implemented in `Frontend/src/userJourney.test.ts` using the 
 Detailed testing instructions and verification results are documented in [Frontend Testing](frontend-testing.md).
 
 Backend integration and full end-to-end verification are planned for Issues #31 and #32.
+
+### 3.8 Frontend Continuous Integration (Issue #29)
+
+- Configured a dedicated frontend GitHub Actions workflow in `.github/workflows/frontend-ci.yml`.
+- Configured an Ubuntu runner with Node.js 24 and npm dependency caching.
+- Added reproducible dependency installation using `npm ci`.
+- Added automated TypeScript validation, test execution, and production build verification.
+- Configured relevant push and pull request triggers.
+- Enabled manual workflow execution.
+- Preserved the existing backend CI configuration.
+
+Frontend CI runs independently of backend services.
+
+Detailed CI configuration and verification instructions are documented in [Frontend Testing](frontend-testing.md).
+
+### 3.9 Frontend Documentation (Issue #30)
+
+- Added the main frontend documentation file, `FrontendDoc.md`.
+- Documented frontend installation and development environment requirements.
+- Documented application startup and production build commands.
+- Documented the frontend architecture and principal source files.
+- Documented application routes and the main user journey.
+- Documented search, filtering, booking, cancellation, and demonstration authentication functionality.
+- Documented frontend state management and current implementation limitations.
+- Documented testing, accessibility, and continuous integration.
+- Updated the project README and related documentation references.
+
+The main frontend developer and usage guide is available in [Frontend Documentation](../FrontendDoc.md).
+
+Backend API integration and full end-to-end verification are planned for Issues #31 and #32.
 
 ---
 

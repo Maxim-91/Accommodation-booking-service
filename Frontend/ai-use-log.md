@@ -163,3 +163,32 @@ The developer reviews the workflow configuration, runs the checks locally, pushe
 **Scope and limitations:**
 
 Frontend CI runs independently of backend services and does not perform application deployment or full end-to-end testing.
+
+### Issue #30 — Frontend Documentation
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with preparing and consolidating frontend technical and usage documentation.
+
+**AI contribution:**
+
+- Reviewed the existing frontend project structure and documentation.
+- Prepared the main frontend documentation file, `FrontendDoc.md`.
+- Documented development environment requirements and installation instructions.
+- Documented application startup, testing, and production build commands.
+- Described frontend architecture, application routes, and state management.
+- Documented accommodation search, booking, cancellation, and demonstration authentication functionality.
+- Documented accessibility features, continuous integration, and current limitations.
+- Prepared updates to the project README and existing frontend documentation.
+
+**Human verification:**
+
+The developer reviews the generated documentation, verifies its consistency with the current implementation, checks documentation links, and executes the documented frontend commands.
+
+**Scope and limitations:**
+
+The documentation describes the standalone frontend implementation before backend API integration.
+
+No production authentication, persistent booking storage, or full end-to-end integration is claimed.
+
+The documentation will be updated during Issues #31–33 as the application is integrated and verified.
