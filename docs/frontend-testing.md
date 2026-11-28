@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document describes the main frontend user journey verification performed for Issue #28.
+This document describes the main frontend user journey verification and continuous integration configuration implemented in Issues #28 and #29.
 
 The objective is to verify that accommodation search, filtering, booking, cancellation, and demonstration authentication work together correctly.
 
@@ -147,8 +147,14 @@ The main frontend user journey was successfully verified through automated busin
 
 Frontend continuous integration was configured using GitHub Actions.
 
-Dependency installation, TypeScript validation, automated tests, and production build checks were completed successfully.
+Dependency installation, TypeScript validation, automated tests, and production build checks were completed successfully according to the recorded verification results.
+
+The frontend testing and CI configuration support regression verification during further development.
 
 Issues #28 and #29 are complete.
 
-Further frontend documentation is addressed in Issue #30.
+Frontend installation, usage, architecture, and development instructions are available in [Frontend Documentation](../FrontendDoc.md).
+
+Backend API integration and full end-to-end verification are planned for Issues #31 and #32.
+
+Related issues: #28, #29, #30.
