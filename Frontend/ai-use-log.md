@@ -116,3 +116,27 @@ The developer reviews the suggested changes, verifies the application in the bro
 Automated accessibility scores do not establish complete WCAG conformance. Manual testing and documented limitations are required.
 
 Final verification results are recorded in `docs/accessibility-audit.md`.
+
+### Issue #28 — Test the main frontend user journey
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with automated frontend user journey testing and testing documentation.
+
+**AI contribution:**
+
+- Suggested a combined frontend business logic integration testing approach.
+- Generated six automated user journey tests.
+- Provided positive and negative test scenarios.
+- Prepared a manual browser testing checklist.
+- Prepared frontend testing documentation.
+
+**Human verification:**
+
+The developer reviews the generated tests, executes the automated test suite, performs manual browser testing, and records the actual verification results.
+
+**Scope and limitations:**
+
+Automated tests verify frontend business logic integration using demonstration data. React views and browser interactions are verified manually.
+
+Full end-to-end verification is planned for Issue #32.

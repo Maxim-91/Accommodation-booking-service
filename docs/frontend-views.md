@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#27), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
+This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#28), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
 
 The goal of the frontend application is to provide a fast, accessible, and responsive browser interface where users can search for accommodations, filter options, inspect property details, simulate a reservation, and manage their bookings using local mock data and in-memory application state.
 
@@ -84,6 +84,29 @@ Detailed verification results, identified issues, resolutions, and limitations a
 Supporting evidence is stored in `docs/evidence/issue-27/`.
 
 The audit targets selected WCAG 2.2 Level A and AA requirements and does not constitute a complete WCAG conformance certification.
+
+### 3.7 Main Frontend User Journey Testing (Issue #28)
+
+The main StayBooking user journey is covered by automated business logic integration tests and manual browser verification.
+
+The verification covers:
+
+- Demonstration account registration and login.
+- Accommodation search and filtering.
+- Accommodation selection.
+- Booking creation and confirmation.
+- Booking duration and total price calculation.
+- Booking history and cancellation.
+- Overlapping booking prevention.
+- Availability restoration after cancellation.
+- Repeated booking.
+- Invalid input and empty search results.
+
+Automated tests are implemented in `Frontend/src/userJourney.test.ts` using the built-in Node.js Test Runner.
+
+Detailed testing instructions and verification results are documented in [Frontend Testing](frontend-testing.md).
+
+Backend integration and full end-to-end verification are planned for Issues #31 and #32.
 
 ---
 
@@ -222,5 +245,4 @@ The frontend authentication prototype does not enforce booking ownership or serv
 
 ## 10. Conclusion
 
-The frontend has evolved from a minimal Vanilla JavaScript skeleton into a complete, six-view React and TypeScript prototype implementing **Concept A**. All core discovery, filtering, validation, booking simulation, and cancellation workflows (Issues #22–#27
-) are operational and covered by automated unit tests, establishing a solid client-side foundation ahead of backend API integration (Issue #31).
+The frontend has evolved from a minimal Vanilla JavaScript skeleton into a complete, six-view React and TypeScript prototype implementing **Concept A**. All core discovery, filtering, validation, booking simulation, and cancellation workflows (Issues #22–#28) are operational and covered by automated unit tests, establishing a solid client-side foundation ahead of backend API integration (Issue #31).
