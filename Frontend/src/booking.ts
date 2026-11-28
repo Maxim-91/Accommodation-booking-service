@@ -56,6 +56,15 @@ export type BookingResult =
       error: string;
     };
 
+export type CancellationResult =
+  | {
+      success: true;
+      booking: Booking;
+    }
+  | {
+      success: false;
+      error: string;
+    };
 
 // --------------------------------------------------
 // Calculate number of nights
@@ -307,5 +316,43 @@ export function createBooking(
   return {
     success: true,
     booking
+  };
+}
+
+
+// --------------------------------------------------
+// Cancel a booking
+// --------------------------------------------------
+
+export function cancelBooking(
+  bookings: Booking[],
+  bookingId: string
+): CancellationResult {
+  const booking = bookings.find(
+    item => item.id === bookingId
+  );
+
+  if (!booking) {
+    return {
+      success: false,
+      error: "Booking not found."
+    };
+  }
+
+  if (booking.status === "cancelled") {
+    return {
+      success: false,
+      error: "This booking has already been cancelled."
+    };
+  }
+
+  const cancelledBooking: Booking = {
+    ...booking,
+    status: "cancelled"
+  };
+
+  return {
+    success: true,
+    booking: cancelledBooking
   };
 }
