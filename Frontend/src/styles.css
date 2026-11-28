@@ -63,16 +63,27 @@ button:hover:not(:disabled),
 }
 
 .skip {
-  position: absolute;
+  position: fixed;
+
+  top: 12px;
   left: 12px;
-  top: -100px;
-  z-index: 10;
-  padding: 12px;
-  background: #ffffff;
+
+  z-index: 10000;
+
+  padding: 12px 18px;
+
+  background: #006194;
+  color: #ffffff;
+
+  border-radius: 8px;
+
+  transform: translateY(-200%);
 }
 
-.skip:focus {
-  top: 8px;
+.skip:focus,
+.skip:focus-visible {
+  transform: translateY(0);
+  color: #ffffff;
 }
 
 header {
@@ -2053,4 +2064,219 @@ footer {
     min-width: 60px;
   }
 
+}
+
+/* ==========================================
+   Issue #27 — Responsive layout improvements
+========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+.header-inner,
+.header-account,
+.auth-navigation,
+.property-info,
+.results-section,
+.detail-layout > *,
+.listing > *,
+.gallery > *,
+.search > *,
+.auth-form > *,
+.auth-field,
+.password-input-wrapper {
+  min-width: 0;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="date"] {
+  width: 100%;
+  min-width: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+.auth-user,
+.filter-tag {
+  overflow-wrap: anywhere;
+}
+
+.header-inner {
+  flex-wrap: wrap;
+}
+
+.header-inner nav {
+  flex-wrap: wrap;
+}
+
+.header-account {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.auth-navigation {
+  max-width: 100%;
+}
+
+.active-filters,
+.tags {
+  flex-wrap: wrap;
+}
+
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .header-inner {
+    gap: 12px;
+  }
+
+  .header-account {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .header-inner {
+    align-items: flex-start;
+  }
+
+  .header-inner > nav {
+    width: 100%;
+  }
+
+  .header-account {
+    width: 100%;
+  }
+
+  .listing,
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking {
+    position: static;
+  }
+
+  .property,
+  .auth-panel {
+    max-width: 100%;
+  }
+
+  .password-input-wrapper {
+    grid-template-columns:
+      minmax(0, 1fr) auto;
+  }
+}
+
+
+/* Small mobile */
+
+@media (max-width: 420px) {
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-navigation {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .auth-user {
+    max-width: 100%;
+  }
+
+  .auth-panel {
+    padding: 20px 16px;
+  }
+}
+
+/* ==========================================
+   Issue #27 — Keyboard accessibility
+========================================== */
+
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]
+):focus-visible {
+  outline: 3px solid #006194;
+  outline-offset: 3px;
+
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+button,
+.button,
+.password-toggle {
+  min-height: 44px;
+}
+
+.header-inner nav a {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 44px;
+}
+
+html {
+  scroll-padding-top: 16px;
+}
+
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea
+) {
+  scroll-margin-block: 16px;
+}
+
+/* ==========================================
+   Issue #27 — Field validation styles
+========================================== */
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"],
+.search input[aria-invalid="true"],
+.search select[aria-invalid="true"],
+.filter-form input[aria-invalid="true"],
+.booking-form input[aria-invalid="true"],
+.booking-form select[aria-invalid="true"],
+.booking-form textarea[aria-invalid="true"],
+.auth-field input[aria-invalid="true"] {
+  border: 2px solid #a51d16;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: #a51d16;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }

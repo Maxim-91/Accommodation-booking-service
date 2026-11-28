@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#26), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
+This document provides a technical review of the frontend architecture, tracks the incremental implementation milestones (Issues #22–#27), and specifies the application views for the **Accommodation Booking Service** (a frontend application modeled after a Booking.com-style web interface).
 
 The goal of the frontend application is to provide a fast, accessible, and responsive browser interface where users can search for accommodations, filter options, inspect property details, simulate a reservation, and manage their bookings using local mock data and in-memory application state.
 
@@ -58,6 +58,32 @@ Prior to feature development, the repository consisted of a minimal, framework-f
 - Preserved the existing booking state and public accommodation browsing functionality.
 
 Authentication currently uses temporary frontend state. Backend API integration and server-side authorization are planned for Issue #31.
+
+### 3.6 Responsive Layout and Accessibility Verification (Issue #27)
+
+The responsive layouts and core accessibility requirements of the StayBooking frontend are reviewed across all six core booking views and two supporting authentication views.
+
+The verification covers:
+
+- Mobile, tablet, and desktop layouts.
+- Layout breakpoint behaviour.
+- Text enlargement and content reflow.
+- Keyboard navigation and visible focus indicators.
+- Semantic HTML and meaningful page titles.
+- Accessible navigation, buttons, and links.
+- Form labels, validation feedback, and status messages.
+- Image text alternatives.
+- Text and non-text color contrast.
+- Accessible password visibility controls.
+- Reduced-motion preferences.
+- Automated accessibility audits using Lighthouse and axe DevTools.
+- Manual keyboard and basic screen reader testing.
+
+Detailed verification results, identified issues, resolutions, and limitations are documented in [Accessibility Audit](accessibility-audit.md).
+
+Supporting evidence is stored in `docs/evidence/issue-27/`.
+
+The audit targets selected WCAG 2.2 Level A and AA requirements and does not constitute a complete WCAG conformance certification.
 
 ---
 
@@ -196,4 +222,5 @@ The frontend authentication prototype does not enforce booking ownership or serv
 
 ## 10. Conclusion
 
-The frontend has evolved from a minimal Vanilla JavaScript skeleton into a complete, six-view React and TypeScript prototype implementing **Concept A**. All core discovery, filtering, validation, booking simulation, and cancellation workflows (Issues #22–#25) are operational and covered by automated unit tests, establishing a solid client-side foundation ahead of backend API integration (Issue #31).
+The frontend has evolved from a minimal Vanilla JavaScript skeleton into a complete, six-view React and TypeScript prototype implementing **Concept A**. All core discovery, filtering, validation, booking simulation, and cancellation workflows (Issues #22–#27
+) are operational and covered by automated unit tests, establishing a solid client-side foundation ahead of backend API integration (Issue #31).

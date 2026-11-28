@@ -88,3 +88,31 @@ The developer reviews the implementation, integrates the code into the existing 
 **Scope and limitations:**
 
 Authentication is implemented as a frontend demonstration using temporary application state. Real JWT authentication, persistent accounts, and server-side authorization are outside the scope of this issue and will be addressed during backend integration.
+
+### Issue #27 — Verify responsive layouts and core WCAG accessibility
+
+**AI tool:** ChatGPT
+
+**Purpose:** Assistance with responsive layout verification, core WCAG accessibility review, accessibility improvements, and audit documentation.
+
+**AI contribution:**
+
+- Suggested a responsive testing matrix for all application views.
+- Identified relevant WCAG 2.2 accessibility requirements.
+- Suggested responsive CSS improvements.
+- Provided keyboard focus and navigation improvements.
+- Suggested meaningful document titles and semantic structure improvements.
+- Provided accessible image, link, and password control examples.
+- Suggested form accessibility and status message improvements.
+- Provided guidance for Lighthouse, axe DevTools, and manual screen reader testing.
+- Prepared accessibility checklist and audit report templates.
+
+**Human verification:**
+
+The developer reviews the suggested changes, verifies the application in the browser, performs automated and manual accessibility testing, resolves confirmed issues, and records the actual results.
+
+**Scope and limitations:**
+
+Automated accessibility scores do not establish complete WCAG conformance. Manual testing and documented limitations are required.
+
+Final verification results are recorded in `docs/accessibility-audit.md`.
