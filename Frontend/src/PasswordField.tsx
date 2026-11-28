@@ -14,6 +14,7 @@ interface PasswordFieldProps {
 
   hint?: string;
   disabled?: boolean;
+  error?: string;
 }
 
 export function PasswordField({
@@ -24,10 +25,18 @@ export function PasswordField({
   onChange,
   autoComplete,
   hint,
-  disabled = false
+  disabled = false,
+  error
 }: PasswordFieldProps) {
   const [visible, setVisible] =
     useState(false);
+
+  const describedBy = [
+    hint ? `${id}-hint` : "",
+    error ? `${id}-error` : ""
+  ]
+    .filter(Boolean)
+    .join(" ") || undefined;
 
   return (
     <div className="auth-field">
@@ -47,9 +56,8 @@ export function PasswordField({
           maxLength={128}
           required
           disabled={disabled}
-          aria-describedby={
-            hint ? `${id}-hint` : undefined
-          }
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
           onChange={event =>
             onChange(event.target.value)
           }
@@ -59,8 +67,9 @@ export function PasswordField({
           type="button"
           className="password-toggle"
           aria-controls={id}
-          aria-label={`Show or hide ${label.toLowerCase()}`}
-          aria-pressed={visible}
+          aria-label={
+            `${visible ? "Hide" : "Show"} ${label.toLowerCase()}`
+          }
           disabled={disabled}
           onClick={() =>
             setVisible(current => !current)
@@ -78,6 +87,16 @@ export function PasswordField({
         >
           {hint}
         </small>
+      )}
+
+      {error && (
+        <p
+          id={`${id}-error`}
+          className="field-error"
+          role="alert"
+        >
+          {error}
+        </p>
       )}
 
     </div>
