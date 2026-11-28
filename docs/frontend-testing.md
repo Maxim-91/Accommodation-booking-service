@@ -95,14 +95,48 @@ Backend API integration is planned for Issue #31.
 
 Full end-to-end verification is planned for Issue #32.
 
-## 8. Conclusion
+## 8. Frontend Continuous Integration (Issue #29)
 
-The main frontend user journey was successfully verified through automated business logic integration tests and manual browser testing.
+Frontend continuous integration is configured using GitHub Actions.
 
-All existing and new automated tests passed.
+Workflow file: `.github/workflows/frontend-ci.yml`
 
-TypeScript validation and the production build completed successfully.
+### Workflow triggers
 
-Issue #28 is complete.
+- Push events affecting frontend files or the frontend workflow.
+- Pull requests targeting the main branch and affecting frontend files or the frontend workflow.
+- Manual workflow execution.
 
-Related issue: #28.
+### CI environment
+
+| Component          | Configuration |
+| ------------------ | ------------- |
+| Runner             | Ubuntu        |
+| Node.js            | 24.x          |
+| Package manager    | npm           |
+| Working directory  | Frontend      |
+| Dependency caching | npm cache     |
+
+### Automated checks
+
+| Step                  | Command         |
+| --------------------- | --------------- |
+| Install dependencies  | `npm ci`        |
+| TypeScript validation | `npm run lint`  |
+| Automated tests       | `npm test`      |
+| Production build      | `npm run build` |
+
+The workflow fails if any required command returns a non-zero exit code.
+
+Frontend CI runs independently of the backend, database, and Docker services.
+
+Workflow results are available in the GitHub Actions tab and in the corresponding pull request checks.
+
+### CI verification
+
+- [x] Frontend CI workflow executes successfully.
+- [x] Dependencies are installed successfully.
+- [x] TypeScript validation passes.
+- [x] All automated tests pass.
+- [x] Production build succeeds.
+- [x] Pull request checks are displayed correctly.
