@@ -111,6 +111,66 @@ Backend API integration is planned for Issue #31.
 
 ---
 
+## Implementation Status — Issue #24
+
+The booking flow and booking state management have been implemented.
+
+### Booking Form
+
+Route: `/accommodations/:id/book`
+
+The Booking Form allows users to:
+
+- Review the selected accommodation.
+- Select check-in and check-out dates.
+- Select the number of guests.
+- Enter fictional guest information.
+- Add optional special requests.
+- Review the calculated number of nights and total price.
+- Confirm a demonstration booking.
+
+Search criteria are automatically transferred from Accommodation Details using URL query parameters.
+
+### Booking Confirmation
+
+Route: `/booking-confirmation/:bookingId`
+
+The confirmation view displays:
+
+- Unique booking reference.
+- Accommodation information.
+- Check-in and check-out dates.
+- Number of guests and nights.
+- Guest information.
+- Total booking price.
+- Booking status.
+
+### Booking State Management
+
+Bookings are stored in React application memory using Context API and useState.
+
+The BookingProvider provides access to booking data across application views.
+
+Confirmed bookings are combined with sample occupied periods to update accommodation availability and prevent overlapping reservations.
+
+Booking data is preserved during client-side navigation but is cleared when the application is refreshed.
+
+### Validation and Business Logic
+
+The booking logic validates accommodation availability, booking dates, guest capacity, guest information, and overlapping reservations.
+
+The number of nights and total booking price are calculated automatically.
+
+### Scope
+
+Real payments, real personal information, and real email notifications are outside the project scope.
+
+The My Bookings view and booking cancellation will be implemented in Issue #25.
+
+Backend API integration is planned for Issue #31.
+
+---
+
 ## 3. Planned Application Views
 
 Based on **Concept A (Traditional Search & Card-List Flow)** selected in the project concept plan, the application will consist of **6 main functional views** that cover the complete accommodation booking journey without requiring a real backend or user authentication system:

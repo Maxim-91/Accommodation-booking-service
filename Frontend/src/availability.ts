@@ -4,8 +4,9 @@ export interface OccupiedPeriod {
   checkOut: string;
 }
 
-// Demonstration data for Issue #23.
-// Replace or extend this data with booking state in Issue #24.
+// Demonstration booking periods introduced in Issue #23.
+// Combined with confirmed bookings through BookingContext
+// since Issue #24.
 // Backend availability will be integrated in Issue #31.
 
 export const occupiedPeriods: OccupiedPeriod[] = [
