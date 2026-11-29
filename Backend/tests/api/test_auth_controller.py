@@ -3,6 +3,7 @@ from unittest.mock import Mock
 from tests.api.test_helpers import ApiTestCaseMixin, app
 from factories.services import token_tool_factory
 from tools.abc_token_tool import ABCTokenTool
+import jwt
 
 
 class AuthControllerApiTests(ApiTestCaseMixin, unittest.TestCase):
@@ -83,6 +84,57 @@ class AuthControllerApiTests(ApiTestCaseMixin, unittest.TestCase):
         )
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.json()["title"], "unauthorized")
+
+    def test_get_current_user_returns_authenticated_profile(self):
+        registration = self.client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Profile Test User",
+                "email": "profile@example.com",
+                "password": "password123",
+            },
+        )
+
+        self.assertEqual(registration.status_code, 201)
+
+        user_id = registration.json()["id"]
+
+        self.token_tool.decode_token.return_value = {
+            "sub": str(user_id)
+        }
+
+        response = self.client.get(
+            "/api/auth/me",
+            headers={
+                "Authorization": "Bearer test-access-token"
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        body = response.json()
+
+        self.assertEqual(body["id"], user_id)
+        self.assertEqual(body["full_name"], "Profile Test User")
+        self.assertEqual(body["email"], "profile@example.com")
+        self.assertIn("created_at", body)
+        self.assertNotIn("password", body)
+        self.assertNotIn("password_hash", body)
+
+    def test_get_current_user_without_token_returns_unauthorized(self):
+        response = self.client.get("/api/auth/me")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_get_current_user_with_invalid_token_returns_unauthorized(self):
+        self.token_tool.decode_token.side_effect = jwt.InvalidTokenError("Invalid token")
+
+        response = self.client.get(
+            "/api/auth/me",
+            headers={"Authorization": "Bearer invalid-token"},
+        )
+
+        self.assertEqual(response.status_code, 401)
 
 
 if __name__ == "__main__":
