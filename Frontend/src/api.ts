@@ -147,12 +147,42 @@ export function mapAccommodation(
   };
 }
 
+export interface AvailabilityQuery {
+  checkIn?: string;
+  checkOut?: string;
+  guests?: number;
+}
+
+
 export const accommodationApi = {
-  async getAll(): Promise<Accommodation[]> {
-    const items =
-      await apiRequest<ApiAccommodation[]>(
-        "/api/accommodations/"
+  async getAll(
+    query: AvailabilityQuery = {}
+  ): Promise<Accommodation[]> {
+    const params = new URLSearchParams();
+
+    if (query.checkIn) {
+      params.set("check_in", query.checkIn);
+    }
+
+    if (query.checkOut) {
+      params.set("check_out", query.checkOut);
+    }
+
+    if (query.guests !== undefined) {
+      params.set(
+        "guests",
+        String(query.guests)
       );
+    }
+
+    const search = params.toString();
+
+    const path = search
+      ? `/api/accommodations/?${search}`
+      : "/api/accommodations/";
+
+    const items =
+      await apiRequest<ApiAccommodation[]>(path);
 
     return items
       .filter(item => item.is_active)

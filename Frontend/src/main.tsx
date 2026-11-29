@@ -30,6 +30,7 @@ import "./styles.css";
 import { AccommodationProvider, useAccommodations } from "./AccommodationContext";
 import { AccommodationLoadState } from "./AccommodationLoadState";
 import { RequireAuth } from "./RequireAuth";
+import { useAvailableAccommodations } from "./useAvailableAccommodations";
 
 function Photo({ src, alt }: { src?: string; alt: string }) {
   const [failed, setFailed] = useState(false);
@@ -470,10 +471,6 @@ function FilterSidebar() {
 
       <p className="filter-help">Prices are displayed in EUR per night.</p>
 
-      <p className="filter-help">
-        Availability is based on sample booking periods and reservations created
-        during the current session.
-      </p>
     </aside>
   );
 }
@@ -484,24 +481,29 @@ function Listing() {
   const [params, setParams] =
     useSearchParams();
 
-  const {
-    accommodations,
-    loading,
-    error: accommodationError,
-    reload
-  } = useAccommodations();
-
   const filters = readFilters(params);
 
   const error = validateFilters(filters);
 
+  const {
+      accommodations,
+      loading,
+      error: accommodationError,
+      reload
+    } = useAvailableAccommodations(
+      filters.checkIn,
+      filters.checkOut,
+      filters.guests,
+      !error
+    );
+
   const items = error
-    ? []
-    : filterAccommodations(
-        accommodations,
-        filters,
-        []
-      );
+      ? []
+      : filterAccommodations(
+          accommodations,
+          filters,
+          []
+        );
 
   const hasFilters = Boolean(
     filters.location ||
@@ -620,9 +622,10 @@ function Listing() {
           )}
 
           <p className="notice">
-            Accommodation data is retrieved from
-            the backend. Live availability
-            verification is not yet integrated.
+            Availability is checked using current
+            reservations in the booking system.
+            Final availability is verified when
+            you submit your booking.
           </p>
 
           {error ? (
