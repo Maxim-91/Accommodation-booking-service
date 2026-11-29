@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type {
   FormEvent
@@ -12,9 +12,8 @@ import {
   useSearchParams
 } from "react-router-dom";
 
-import {
-  accommodations
-} from "./mock";
+import { useAccommodations } from "./AccommodationContext";
+import { AccommodationLoadState } from "./AccommodationLoadState";
 
 import {
   getAccommodation,
@@ -52,10 +51,17 @@ export function BookingForm() {
 
   const navigate = useNavigate();
 
-  const {
+    const {
     addBooking,
     periods
   } = useBookings();
+
+  const {
+    accommodations,
+    loading,
+    error: accommodationError,
+    reload
+  } = useAccommodations();
 
   const accommodation = getAccommodation(
     accommodations,
@@ -76,8 +82,7 @@ export function BookingForm() {
 
       return (
         Number.isInteger(requested) &&
-        requested >= 1 &&
-        requested <= (accommodation?.max_guests || 1)
+        requested >= 1
       )
         ? requested
         : 1;
@@ -106,6 +111,36 @@ export function BookingForm() {
 
   const [imageFailed, setImageFailed] =
     useState(false);
+
+
+  // Validate guest count after accommodation data loads.
+
+  useEffect(() => {
+    if (accommodation) {
+      setGuests(currentGuests =>
+        Math.max(
+          1,
+          Math.min(
+            currentGuests,
+            accommodation.max_guests
+          )
+        )
+      );
+    }
+  }, [accommodation]);
+
+
+  // Accommodation loading and API error states.
+
+  if (loading || accommodationError) {
+    return (
+      <AccommodationLoadState
+        loading={loading}
+        error={accommodationError}
+        reload={reload}
+      />
+    );
+  }
 
 
   // Accommodation not found.
@@ -168,6 +203,18 @@ export function BookingForm() {
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+
+    if (!accommodation) {
+      setError("Accommodation not found.");
+      return;
+    }
+
+    const bookingApiIntegrated = false;
+
+    if (!bookingApiIntegrated) {
+      setError("Booking API integration is not yet complete.");
+      return;
+    }
 
     if (!accommodation || submitted) {
       return;

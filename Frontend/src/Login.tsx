@@ -1,30 +1,10 @@
 import { useState } from "react";
-
-import type {
-  FormEvent
-} from "react";
-
-import {
-  Link,
-  Navigate,
-  useNavigate
-} from "react-router-dom";
-
-import {
-  useAuth
-} from "./AuthContext";
-
-import {
-  PasswordField
-} from "./PasswordField";
-
-import {
-  validateLogin
-} from "./auth";
-
-import type {
-  LoginInput
-} from "./auth";
+import type { FormEvent } from "react";
+import { Link, Navigate, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+import { PasswordField } from "./PasswordField";
+import { validateLogin } from "./auth";
+import type { LoginInput } from "./auth";
 
 
 // --------------------------------------------------
@@ -32,24 +12,23 @@ import type {
 // --------------------------------------------------
 
 export function Login() {
-  const {
-    isAuthenticated,
-    login
-  } = useAuth();
-
+  const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const requestedPath = location.state?.from;
 
-  const [email, setEmail] =
-    useState("");
+  const returnPath =
+    typeof requestedPath === "string" &&
+    requestedPath.startsWith("/") &&
+    !requestedPath.startsWith("//") &&
+    !requestedPath.includes("\\")
+      ? requestedPath
+      : "/";
 
-  const [password, setPassword] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
-
-  const [submitting, setSubmitting] =
-    useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
 
   // Handle login form submission.
@@ -89,10 +68,7 @@ export function Login() {
       }
 
       setPassword("");
-
-      navigate("/", {
-        replace: true
-      });
+      navigate(returnPath, { replace: true });
 
     } finally {
       setSubmitting(false);
@@ -222,11 +198,9 @@ export function Login() {
 
         {/* Demonstration notice */}
 
-        <p className="notice auth-notice">
-          Sign in using a demonstration account
-          created during the current application
-          session. Refreshing the page clears
-          all temporary accounts.
+        <p className="notice">
+          This is an educational booking service.
+          Please use fictional personal information only.
         </p>
 
       </section>

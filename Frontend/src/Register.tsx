@@ -137,8 +137,8 @@ export function Register() {
 
         <p className="auth-intro">
           Start your journey with StayBooking.
-          Create a demonstration account to explore
-          the booking experience.
+          Create an account to book accommodation
+          and manage your reservations.
         </p>
 
         <form
@@ -274,11 +274,9 @@ export function Register() {
         {/* Demonstration notice */}
 
         <p className="notice auth-notice">
-          This is a demonstration service.
-          Use fictional personal information and
-          a test password. Accounts are stored
-          temporarily and cleared when the page
-          is refreshed.
+          This application is an educational project.
+          Use fictional personal information only.
+          No real payments are processed.
         </p>
 
       </section>

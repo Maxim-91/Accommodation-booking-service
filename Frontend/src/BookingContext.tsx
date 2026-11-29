@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { accommodations } from "./mock";
+import { useAccommodations } from "./AccommodationContext";
 import {
   createBooking,
   getOccupiedPeriods,
@@ -39,6 +39,7 @@ const BookingContext = createContext<BookingContextValue | undefined>(
 // --------------------------------------------------
 
 export function BookingProvider({ children }: { children: ReactNode }) {
+  const { accommodations } = useAccommodations();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const bookingsRef = useRef<Booking[]>([]);
   const periods = getOccupiedPeriods(bookings);

@@ -1,200 +1,105 @@
+import { createContext, useContext, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
-  createContext,
-  useContext,
-  useRef,
-  useState
-} from "react";
-
-import type {
-  ReactNode
-} from "react";
-
-import {
-  registerAccount,
-  authenticateAccount
+  normalizeEmail,
+  validateRegistration,
+  validateLogin,
+  type AuthUser,
+  type AuthResult,
+  type RegistrationInput,
+  type LoginInput,
 } from "./auth";
-
-import type {
-  AuthUser,
-  AuthResult,
-  DemoAccount,
-  RegistrationInput,
-  LoginInput
-} from "./auth";
-
-
-// --------------------------------------------------
-// Context interface
-// --------------------------------------------------
+import { authApi, getApiErrorMessage } from "./api";
 
 interface AuthContextValue {
   user: AuthUser | null;
-
+  token: string | null;
   isAuthenticated: boolean;
-
-  register: (
-    input: RegistrationInput
-  ) => Promise<AuthResult>;
-
-  login: (
-    input: LoginInput
-  ) => Promise<AuthResult>;
-
+  register: (input: RegistrationInput) => Promise<AuthResult>;
+  login: (input: LoginInput) => Promise<AuthResult>;
   logout: () => void;
 }
 
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-// --------------------------------------------------
-// Create context
-// --------------------------------------------------
-
-const AuthContext =
-  createContext<AuthContextValue | undefined>(
-    undefined
-  );
-
-
-// --------------------------------------------------
-// Authentication provider
-// --------------------------------------------------
-
-export function AuthProvider({
-  children
-}: {
-  children: ReactNode;
-}) {
-  const [user, setUser] =
-    useState<AuthUser | null>(null);
-
-  const accountsRef =
-    useRef<DemoAccount[]>([]);
-
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const busyRef = useRef(false);
 
+  async function authenticate(input: LoginInput): Promise<AuthResult> {
+    const response = await authApi.login({
+      email: normalizeEmail(input.email),
+      password: input.password,
+    });
+    const profile = await authApi.getCurrentUser(response.access_token);
+    const authenticatedUser: AuthUser = {
+      id: String(profile.id),
+      full_name: profile.full_name,
+      email: profile.email,
+    };
 
-  // Register a new demonstration user.
+    setToken(response.access_token);
+    setUser(authenticatedUser);
+    return { success: true, user: authenticatedUser };
+  }
 
-  async function register(
-    input: RegistrationInput
+  async function runAuth(
+    validate: () => string | null,
+    action: () => Promise<AuthResult>,
   ): Promise<AuthResult> {
+    const validationError = validate();
+    if (validationError) return { success: false, error: validationError };
     if (busyRef.current) {
-      return {
-        success: false,
-        error: "Another authentication request is in progress."
-      };
+      return { success: false, error: "Another authentication request is in progress." };
     }
 
     busyRef.current = true;
-
     try {
-      const result = await registerAccount(
-        input,
-        accountsRef.current
-      );
-
-      if (!result.success) {
-        return result;
-      }
-
-      accountsRef.current = [
-        ...accountsRef.current,
-        result.account
-      ];
-
-      setUser(result.account.user);
-
-      return {
-        success: true,
-        user: result.account.user
-      };
-
-    } catch {
-      return {
-        success: false,
-        error: "Unable to create your account. Please try again."
-      };
-
+      return await action();
+    } catch (error) {
+      return { success: false, error: getApiErrorMessage(error) };
     } finally {
       busyRef.current = false;
     }
   }
 
+  const login = (input: LoginInput) =>
+    runAuth(() => validateLogin(input), () => authenticate(input));
 
-  // Sign in to an existing demonstration account.
-
-  async function login(
-    input: LoginInput
-  ): Promise<AuthResult> {
-    if (busyRef.current) {
-      return {
-        success: false,
-        error: "Another authentication request is in progress."
-      };
-    }
-
-    busyRef.current = true;
-
-    try {
-      const result = await authenticateAccount(
-        input,
-        accountsRef.current
-      );
-
-      if (!result.success) {
-        return result;
-      }
-
-      setUser(result.user);
-
-      return result;
-
-    } catch {
-      return {
-        success: false,
-        error: "Unable to sign in. Please try again."
-      };
-
-    } finally {
-      busyRef.current = false;
-    }
-  }
-
-
-  // Sign out from the current account.
+  const register = (input: RegistrationInput) =>
+    runAuth(
+      () => validateRegistration(input),
+      async () => {
+        await authApi.register({
+          full_name: input.full_name.trim(),
+          email: normalizeEmail(input.email),
+          password: input.password,
+        });
+        try {
+          return await authenticate({ email: input.email, password: input.password });
+        } catch {
+          return { success: false, error: "Your account was created. Please sign in manually." };
+        }
+      },
+    );
 
   function logout() {
+    setToken(null);
     setUser(null);
   }
 
-
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: user !== null,
-        register,
-        login,
-        logout
-      }}
+      value={{ user, token, isAuthenticated: user !== null && token !== null, register, login, logout }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
 
-
-// --------------------------------------------------
-// Custom authentication hook
-// --------------------------------------------------
-
 export function useAuth() {
   const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider."
-    );
-  }
-
+  if (!context) throw new Error("useAuth must be used inside AuthProvider.");
   return context;
 }
