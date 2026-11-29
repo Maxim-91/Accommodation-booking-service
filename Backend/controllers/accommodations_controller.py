@@ -1,5 +1,6 @@
+from datetime import date
 from typing import Annotated
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from dependencies import get_logged_in_user
 from dtos.accommodations import AccommodationDto, CreateAccommodationReq, UpdateAccommodationReq
 from factories.services import accommodation_service_factory
@@ -12,8 +13,17 @@ CurrentUser = Annotated[User, Depends(get_logged_in_user)]
 
 
 @router.get("/", response_model=list[AccommodationDto])
-def get_all_accommodations(service: AccommodationServ) -> list[AccommodationDto]:
-    return service.get_all()
+def get_all_accommodations(
+    service: AccommodationServ,
+    check_in: date | None = None,
+    check_out: date | None = None,
+    guests: Annotated[int | None, Query(ge=1)] = None,
+) -> list[AccommodationDto]:
+    return service.get_all(
+        check_in=check_in,
+        check_out=check_out,
+        guests=guests,
+    )
 
 
 @router.get("/{accommodation_id}", response_model=AccommodationDto)

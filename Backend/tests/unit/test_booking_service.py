@@ -1,5 +1,5 @@
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from custom_exceptions.booking_conflict_exception import BookingConflictException
 from custom_exceptions.not_found_exception import NotFoundException
@@ -12,6 +12,7 @@ class BookingServiceTests(unittest.TestCase):
     def setUp(self):
         self.engine, self.session = create_test_session()
         self.service = BookingService(self.session)
+        self.base_date = date.today() + timedelta(days=30)
         self.owner = User(full_name="Owner", email="booking-owner@example.com", password_hash="test-hash")
         self.guest = User(full_name="Guest", email="booking-guest@example.com", password_hash="test-hash")
         self.other_guest = User(full_name="Other Guest", email="other-booking-guest@example.com", password_hash="test-hash")
@@ -36,8 +37,8 @@ class BookingServiceTests(unittest.TestCase):
         values = {
             "user_id": self.guest.id,
             "accommodation_id": self.accommodation.id,
-            "check_in": date(2027, 5, 10),
-            "check_out": date(2027, 5, 13),
+            "check_in": self.base_date,
+            "check_out": self.base_date + timedelta(days=3),
             "guests": 2,
         }
         values.update(overrides)
@@ -57,8 +58,15 @@ class BookingServiceTests(unittest.TestCase):
     def test_check_out_must_be_after_check_in(self):
         with self.assertRaises(BookingConflictException):
             self.create_booking(
-                check_in=date(2027, 5, 13),
-                check_out=date(2027, 5, 13),
+                check_in=self.base_date + timedelta(days=3),
+                check_out=self.base_date + timedelta(days=3),
+            )
+
+    def test_check_in_cannot_be_in_the_past(self):
+        with self.assertRaisesRegex(BookingConflictException, "Check-in cannot be in the past"):
+            self.create_booking(
+                check_in=date.today() - timedelta(days=1),
+                check_out=date.today() + timedelta(days=2),
             )
 
     def test_zero_guests_is_rejected(self):
@@ -80,8 +88,8 @@ class BookingServiceTests(unittest.TestCase):
         with self.assertRaises(BookingConflictException):
             self.create_booking(
                 user_id=self.other_guest.id,
-                check_in=date(2027, 5, 12),
-                check_out=date(2027, 5, 15),
+                check_in=self.base_date + timedelta(days=1),
+                check_out=self.base_date + timedelta(days=5),
             )
 
     def test_adjacent_bookings_are_allowed(self):
@@ -89,7 +97,7 @@ class BookingServiceTests(unittest.TestCase):
         second = self.create_booking(
             user_id=self.other_guest.id,
             check_in=first.check_out,
-            check_out=date(2027, 5, 16),
+            check_out=self.base_date + timedelta(days=6),
         )
         self.assertIsNotNone(second.id)
 
@@ -98,8 +106,8 @@ class BookingServiceTests(unittest.TestCase):
         self.service.cancel_booking(booking_id=first.id, user_id=self.guest.id)
         second = self.create_booking(
             user_id=self.other_guest.id,
-            check_in=date(2027, 5, 11),
-            check_out=date(2027, 5, 14),
+            check_in=self.base_date + timedelta(days=1),
+            check_out=self.base_date + timedelta(days=4),
         )
         self.assertIsNotNone(second.id)
 
@@ -107,8 +115,8 @@ class BookingServiceTests(unittest.TestCase):
         own_booking = self.create_booking()
         self.create_booking(
             user_id=self.other_guest.id,
-            check_in=date(2027, 5, 20),
-            check_out=date(2027, 5, 23),
+            check_in=self.base_date + timedelta(days=10),
+            check_out=self.base_date + timedelta(days=13),
         )
         result = self.service.get_bookings_by_user(self.guest.id)
         self.assertEqual(len(result), 1)

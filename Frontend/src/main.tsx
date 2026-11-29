@@ -11,7 +11,6 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { accommodations, cities } from "./mock";
 import { getAccommodation, money } from "./data";
 import {
   readFilters,
@@ -20,7 +19,7 @@ import {
   todayLocal,
 } from "./filters";
 import type { Accommodation } from "./data";
-import { BookingProvider, useBookings } from "./BookingContext";
+import { BookingProvider } from "./BookingContext";
 import { BookingForm } from "./BookingForm";
 import { BookingConfirmation } from "./BookingConfirmation";
 import { MyBookings } from "./MyBookings";
@@ -28,6 +27,10 @@ import { AuthProvider, useAuth } from "./AuthContext";
 import { Login } from "./Login";
 import { Register } from "./Register";
 import "./styles.css";
+import { AccommodationProvider, useAccommodations } from "./AccommodationContext";
+import { AccommodationLoadState } from "./AccommodationLoadState";
+import { RequireAuth } from "./RequireAuth";
+import { useAvailableAccommodations } from "./useAvailableAccommodations";
 
 function Photo({ src, alt }: { src?: string; alt: string }) {
   const [failed, setFailed] = useState(false);
@@ -162,77 +165,189 @@ function SearchForm() {
 }
 
 function Home() {
+  const {
+    accommodations,
+    loading,
+    error: accommodationError,
+    reload
+  } = useAccommodations();
+
+  const destinations = Array.from(
+    new Set(
+      accommodations
+        .map(item => item.location.trim())
+        .filter(location => location.length > 0)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">Discover your next destination</p>
+        <p className="eyebrow">
+          Discover your next destination
+        </p>
+
         <h1>Find your next stay</h1>
+
         <p>Explore hotels, homes and much more.</p>
+
         <SearchForm />
       </section>
 
       <section className="section">
         <h2>Popular destinations</h2>
+
         <p>Find inspiration for your next trip.</p>
-        <div className="destinations">
-          {cities.map((c) => (
-            <Link
-              className="destination"
-              key={c.name}
-              to={"/accommodations?location=" + encodeURIComponent(c.name)}
+
+        {loading ? (
+          <p role="status">
+            Loading destinations...
+          </p>
+        ) : accommodationError ? (
+          <div className="panel empty-state">
+            <p role="alert">
+              {accommodationError}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => void reload()}
             >
-              <Photo src={c.image} alt={c.name} />
-              <strong>{c.name}</strong>
-            </Link>
-          ))}
-        </div>
+              Try again
+            </button>
+          </div>
+        ) : destinations.length > 0 ? (
+          <div className="destinations">
+            {destinations.map(location => (
+              <Link
+                className="destination"
+                key={location}
+                to={
+                  "/accommodations?location=" +
+                  encodeURIComponent(location)
+                }
+              >
+                <Photo alt={location} />
+
+                <strong>{location}</strong>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="panel empty-state">
+            <p>
+              No destinations are currently available.
+            </p>
+          </div>
+        )}
       </section>
 
       <section className="benefits">
         <article>
           <h2>Explore stays</h2>
-          <p>Compare different types of accommodation.</p>
+
+          <p>
+            Compare different types of accommodation.
+          </p>
         </article>
+
         <article>
           <h2>Clear nightly prices</h2>
-          <p>See the price before choosing a stay.</p>
+
+          <p>
+            See the price before choosing a stay.
+          </p>
         </article>
+
         <article>
           <h2>Simple booking journey</h2>
-          <p>Browse details and choose your next destination.</p>
+
+          <p>
+            Browse details and choose your next destination.
+          </p>
         </article>
       </section>
     </>
   );
 }
 
-function Card({ a, query }: { a: Accommodation; query: string }) {
-  const href = "/accommodations/" + a.id + query;
+function Card({
+  a,
+  query
+}: {
+  a: Accommodation;
+  query: string;
+}) {
+  const href =
+    "/accommodations/" + a.id + query;
 
   return (
     <article className="property">
-      <Link to={href} className="property-photo">
-        <Photo src={a.images[0]} alt={"Illustrative photo of " + a.title} />
+      <Link
+        to={href}
+        className="property-photo"
+      >
+        <Photo
+          src={a.images[0]}
+          alt={"Accommodation photo of " + a.title}
+        />
       </Link>
+
       <div className="property-info">
-        <p className="muted">{a.location}</p>
+        <p className="muted">
+          {a.location}
+        </p>
+
         <h2>
-          <Link to={href}>{a.title}</Link>
+          <Link to={href}>
+            {a.title}
+          </Link>
         </h2>
-        <p>{a.description}</p>
+
+        <p>
+          {a.description ||
+            "No description available."}
+        </p>
+
         <ul className="tags">
-          {a.amenities.map((x) => (
-            <li key={x.id}>{x.name}</li>
+          {a.amenities.map(item => (
+            <li key={item.id}>
+              {item.name}
+            </li>
           ))}
         </ul>
-        <p className="muted">Up to {a.max_guests} guests</p>
+
+        <p className="muted">
+          Up to {a.max_guests} guests
+        </p>
       </div>
+
       <div className="price">
-        <span className="rating">{a.rating.toFixed(1)} / 10</span>
-        <small>{a.review_count} sample reviews</small>
-        <strong>{money(a.price_per_night)}</strong>
+        {a.review_count > 0 ? (
+          <>
+            <span className="rating">
+              {a.rating.toFixed(1)} / 10
+            </span>
+
+            <small>
+              {a.review_count} reviews
+            </small>
+          </>
+        ) : (
+          <small>Not rated yet</small>
+        )}
+
+        <strong>
+          {money(a.price_per_night)}
+        </strong>
+
         <small>per night</small>
-        <Link className="button" to={href} aria-label={`View details for ${a.title}`}>
+
+        <Link
+          className="button"
+          to={href}
+          aria-label={`View details for ${a.title}`}
+        >
           View details
         </Link>
       </div>
@@ -356,39 +471,57 @@ function FilterSidebar() {
 
       <p className="filter-help">Prices are displayed in EUR per night.</p>
 
-      <p className="filter-help">
-        Availability is based on sample booking periods and reservations created
-        during the current session.
-      </p>
     </aside>
   );
 }
 
 function Listing() {
   const { search } = useLocation();
-  const [params, setParams] = useSearchParams();
-  const { periods } = useBookings();
+
+  const [params, setParams] =
+    useSearchParams();
+
   const filters = readFilters(params);
+
   const error = validateFilters(filters);
 
+  const {
+      accommodations,
+      loading,
+      error: accommodationError,
+      reload
+    } = useAvailableAccommodations(
+      filters.checkIn,
+      filters.checkOut,
+      filters.guests,
+      !error
+    );
+
   const items = error
-    ? []
-    : filterAccommodations(accommodations, filters, periods);
+      ? []
+      : filterAccommodations(
+          accommodations,
+          filters,
+          []
+        );
 
   const hasFilters = Boolean(
     filters.location ||
-      filters.checkIn ||
-      filters.checkOut ||
-      filters.guests !== null ||
-      filters.minPrice !== null ||
-      filters.maxPrice !== null
+    filters.checkIn ||
+    filters.checkOut ||
+    filters.guests !== null ||
+    filters.minPrice !== null ||
+    filters.maxPrice !== null
   );
 
-  const previousSearch = React.useRef(search);
+  const previousSearch =
+    React.useRef(search);
 
   React.useEffect(() => {
     if (previousSearch.current !== search) {
-      document.getElementById("results-heading")?.focus();
+      document
+        .getElementById("results-heading")
+        ?.focus();
     }
 
     previousSearch.current = search;
@@ -396,6 +529,20 @@ function Listing() {
 
   function resetFilters() {
     setParams(new URLSearchParams());
+  }
+
+  if (loading || accommodationError) {
+    return (
+      <>
+        <SearchForm />
+
+        <AccommodationLoadState
+          loading={loading}
+          error={accommodationError}
+          reload={reload}
+        />
+      </>
+    );
   }
 
   return (
@@ -409,38 +556,54 @@ function Listing() {
           className="results-section"
           aria-labelledby="results-heading"
         >
-          <h1 id="results-heading" tabIndex={-1}>
+          <h1
+            id="results-heading"
+            tabIndex={-1}
+          >
             {filters.location
               ? `Stays in ${filters.location}`
               : "Search results"}
           </h1>
 
-          <p className="results-count" role="status">
+          <p
+            className="results-count"
+            role="status"
+          >
             {error
               ? "Search criteria need attention."
               : `${items.length} ${
-                  items.length === 1 ? "property" : "properties"
+                  items.length === 1
+                    ? "property"
+                    : "properties"
                 } found`}
           </p>
 
           {hasFilters && !error && (
-            <div className="active-filters" aria-label="Active filters">
+            <div
+              className="active-filters"
+              aria-label="Active filters"
+            >
               {filters.location && (
-                <span className="filter-tag">{filters.location}</span>
-              )}
-
-              {filters.checkIn && filters.checkOut && (
                 <span className="filter-tag">
-                  {filters.checkIn}
-                  {" – "}
-                  {filters.checkOut}
+                  {filters.location}
                 </span>
               )}
+
+              {filters.checkIn &&
+                filters.checkOut && (
+                  <span className="filter-tag">
+                    {filters.checkIn}
+                    {" – "}
+                    {filters.checkOut}
+                  </span>
+                )}
 
               {filters.guests !== null && (
                 <span className="filter-tag">
                   {filters.guests}{" "}
-                  {filters.guests === 1 ? "guest" : "guests"}
+                  {filters.guests === 1
+                    ? "guest"
+                    : "guests"}
                 </span>
               )}
 
@@ -459,20 +622,30 @@ function Listing() {
           )}
 
           <p className="notice">
-            Sample accommodation data. Availability is based on sample booking
-            periods and reservations created during the current session.
+            Availability is checked using current
+            reservations in the booking system.
+            Final availability is verified when
+            you submit your booking.
           </p>
 
           {error ? (
-            <div className="panel empty-state" role="alert">
+            <div
+              className="panel empty-state"
+              role="alert"
+            >
               <h2>Invalid search criteria</h2>
+
               <p>{error}</p>
-              <button type="button" onClick={resetFilters}>
+
+              <button
+                type="button"
+                onClick={resetFilters}
+              >
                 Reset filters
               </button>
             </div>
           ) : items.length > 0 ? (
-            items.map((accommodation) => (
+            items.map(accommodation => (
               <Card
                 key={accommodation.id}
                 a={accommodation}
@@ -482,18 +655,28 @@ function Listing() {
           ) : (
             <div className="panel empty-state">
               <h2>No properties found</h2>
+
               <p>
-                We couldn't find any accommodations matching your search
-                criteria.
+                We couldn't find any accommodations
+                matching your search criteria.
               </p>
+
               <p>
-                Try another destination, different dates, or a wider price
-                range.
+                Try another destination, different
+                dates, or a wider price range.
               </p>
-              <button type="button" onClick={resetFilters}>
+
+              <button
+                type="button"
+                onClick={resetFilters}
+              >
                 Reset filters
               </button>
-              <Link className="back-home-link" to="/">
+
+              <Link
+                className="back-home-link"
+                to="/"
+              >
                 Back to home
               </Link>
             </div>
@@ -506,65 +689,149 @@ function Listing() {
 
 function Details() {
   const { id } = useParams();
-  const { search } = useLocation();
-  const a = getAccommodation(accommodations, id || "");
 
-  if (!a) return <NotFound />;
+  const { search } = useLocation();
+
+  const {
+    accommodations,
+    loading,
+    error: accommodationError,
+    reload
+  } = useAccommodations();
+
+  const a = getAccommodation(
+    accommodations,
+    id || ""
+  );
+
+  if (loading || accommodationError) {
+    return (
+      <AccommodationLoadState
+        loading={loading}
+        error={accommodationError}
+        reload={reload}
+      />
+    );
+  }
+
+  if (!a) {
+    return <NotFound />;
+  }
 
   return (
     <>
-      <Link className="back" to={"/accommodations" + search}>
+      <Link
+        className="back"
+        to={"/accommodations" + search}
+      >
         ← Back to search results
       </Link>
 
       <div className="detail-title">
         <div>
-          <p className="eyebrow">Accommodation details</p>
+          <p className="eyebrow">
+            Accommodation details
+          </p>
+
           <h1>{a.title}</h1>
+
           <p>{a.location}</p>
         </div>
-        <span className="rating">{a.rating.toFixed(1)} / 10</span>
+
+        {a.review_count > 0 ? (
+          <span className="rating">
+            {a.rating.toFixed(1)} / 10
+          </span>
+        ) : (
+          <span className="muted">
+            Not rated yet
+          </span>
+        )}
       </div>
 
-      <div className="gallery" key={a.id}>
-        {a.images.slice(0, 4).map((src, i) => (
+      <div
+        className="gallery"
+        key={a.id}
+      >
+        {a.images.length > 0 ? (
+          a.images.slice(0, 4).map((src, i) => (
+            <Photo
+              key={i}
+              src={src}
+              alt={
+                "Accommodation view " +
+                (i + 1) +
+                " of " +
+                a.title
+              }
+            />
+          ))
+        ) : (
           <Photo
-            key={i}
-            src={src}
-            alt={"Illustrative view " + (i + 1) + " of " + a.title}
+            alt={"Accommodation photo of " + a.title}
           />
-        ))}
+        )}
       </div>
 
       <div className="detail-layout">
         <section>
           <h2>About this property</h2>
-          <p>{a.description}</p>
-          <p>Up to {a.max_guests} guests</p>
+
+          <p>
+            {a.description ||
+              "No description available."}
+          </p>
+
+          <p>
+            Up to {a.max_guests} guests
+          </p>
 
           <h2>Amenities</h2>
-          <ul className="tags">
-            {a.amenities.map((x) => (
-              <li key={x.id}>{x.name}</li>
-            ))}
-          </ul>
+
+          {a.amenities.length > 0 ? (
+            <ul className="tags">
+              {a.amenities.map(item => (
+                <li key={item.id}>
+                  {item.name}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">
+              No amenities listed.
+            </p>
+          )}
 
           <h2>Location</h2>
+
           <p>{a.location}</p>
-          <p className="muted">
-            Illustrative accommodation and sample rating data.
-          </p>
         </section>
 
         <aside className="panel booking">
           <h2>Starting from</h2>
-          <strong className="big-price">{money(a.price_per_night)}</strong> /
-          night
-          <p>Select your dates and complete your reservation.</p>
-          <Link className="button" to={`/accommodations/${a.id}/book${search}`}>
+
+          <strong className="big-price">
+            {money(a.price_per_night)}
+          </strong>
+          {" / night"}
+
+          <p>
+            Select your dates and complete
+            your reservation.
+          </p>
+
+          <Link
+            className="button"
+            to={
+              `/accommodations/${a.id}/book${search}`
+            }
+          >
             Book now
           </Link>
-          <p className="muted">No real payment required.</p>
+
+          <p className="muted">
+            No real payment required.
+          </p>
         </aside>
       </div>
     </>
@@ -703,11 +970,8 @@ function App() {
           <Route path="/accommodations" element={<Listing />} />
           <Route path="/accommodations/:id" element={<Details />} />
           <Route path="/accommodations/:id/book" element={<BookingForm />} />
-          <Route
-            path="/booking-confirmation/:bookingId"
-            element={<BookingConfirmation />}
-          />
-          <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/booking-confirmation/:bookingId" element={ <RequireAuth> <BookingConfirmation /> </RequireAuth> } />
+          <Route path="/my-bookings" element={ <RequireAuth> <MyBookings /> </RequireAuth> } />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="*" element={<NotFound />} />
@@ -716,7 +980,7 @@ function App() {
 
       <footer>
         <strong>StayBooking</strong>
-        <span>Student project · Sample accommodation data</span>
+        <span>Student project - Educational booking service</span>
       </footer>
     </>
   );
@@ -725,9 +989,11 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <AuthProvider>
-      <BookingProvider>
-        <App />
-      </BookingProvider>
+      <AccommodationProvider>
+        <BookingProvider>
+          <App />
+        </BookingProvider>
+      </AccommodationProvider>
     </AuthProvider>
   </BrowserRouter>
 );
