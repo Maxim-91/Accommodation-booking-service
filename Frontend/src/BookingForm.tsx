@@ -1,19 +1,29 @@
-import { useEffect, useState } from "react";
-
-import type {
-  FormEvent
+import {
+  useRef,
+  useState
 } from "react";
 
 import {
   Link,
-  useLocation,
   useNavigate,
   useParams,
   useSearchParams
 } from "react-router-dom";
 
-import { useAccommodations } from "./AccommodationContext";
-import { AccommodationLoadState } from "./AccommodationLoadState";
+import { useAuth } from "./AuthContext";
+import { useBookings } from "./BookingContext";
+
+import {
+  useAccommodations
+} from "./AccommodationContext";
+
+import {
+  AccommodationLoadState
+} from "./AccommodationLoadState";
+
+import {
+  useAvailableAccommodations
+} from "./useAvailableAccommodations";
 
 import {
   getAccommodation,
@@ -21,40 +31,21 @@ import {
 } from "./data";
 
 import {
-  todayLocal
-} from "./filters";
-
-import {
-  calculateNights,
-  calculateTotalPrice
+  calculateNights
 } from "./booking";
 
-import {
-  isAccommodationAvailable
-} from "./availability";
-
-import {
-  useBookings
-} from "./BookingContext";
-
-
-// --------------------------------------------------
-// Booking form page
-// --------------------------------------------------
+import { todayLocal } from "./filters";
 
 export function BookingForm() {
   const { id } = useParams();
-
-  const { search } = useLocation();
 
   const [params] = useSearchParams();
 
   const navigate = useNavigate();
 
-    const {
-    addBooking,
-    periods
-  } = useBookings();
+  const { user } = useAuth();
+
+  const { addBooking } = useBookings();
 
   const {
     accommodations,
@@ -76,61 +67,55 @@ export function BookingForm() {
 
   const [guests, setGuests] =
     useState(() => {
-      const requested = Number(
+      const value = Number(
         params.get("guests") || "1"
       );
 
-      return (
-        Number.isInteger(requested) &&
-        requested >= 1
-      )
-        ? requested
+      return Number.isInteger(value) &&
+        value > 0
+        ? value
         : 1;
     });
 
-  const [firstName, setFirstName] =
-    useState("");
-
-  const [lastName, setLastName] =
-    useState("");
-
-  const [email, setEmail] =
-    useState("");
-
-  const [specialRequests, setSpecialRequests] =
-    useState("");
-
   const [accepted, setAccepted] =
+    useState(false);
+
+  const [submitting, setSubmitting] =
     useState(false);
 
   const [error, setError] =
     useState("");
 
-  const [submitted, setSubmitted] =
-    useState(false);
+  const busyRef = useRef(false);
 
-  const [imageFailed, setImageFailed] =
-    useState(false);
+  const nights =
+    calculateNights(checkIn, checkOut);
 
+  const validDates =
+    Boolean(checkIn && checkOut) &&
+    checkIn >= todayLocal() &&
+    checkOut > checkIn &&
+    nights > 0;
 
-  // Validate guest count after accommodation data loads.
+  const validGuests =
+    Number.isInteger(guests) &&
+    guests >= 1 &&
+    guests <= (
+      accommodation?.max_guests || 0
+    );
 
-  useEffect(() => {
-    if (accommodation) {
-      setGuests(currentGuests =>
-        Math.max(
-          1,
-          Math.min(
-            currentGuests,
-            accommodation.max_guests
-          )
-        )
-      );
-    }
-  }, [accommodation]);
+  const availability =
+    useAvailableAccommodations(
+      checkIn,
+      checkOut,
+      guests,
+      validDates && validGuests
+    );
 
-
-  // Accommodation loading and API error states.
+  const available =
+    availability.accommodations.some(
+      item => item.id === accommodation?.id
+    );
 
   if (loading || accommodationError) {
     return (
@@ -142,562 +127,273 @@ export function BookingForm() {
     );
   }
 
-
-  // Accommodation not found.
-
   if (!accommodation) {
     return (
       <section className="panel empty-state">
         <h1>Accommodation not found</h1>
 
-        <p>
-          This accommodation is no longer available.
-        </p>
-
         <Link
           className="button"
           to="/accommodations"
         >
-          Browse stays
+          Browse accommodations
         </Link>
       </section>
     );
   }
 
+  const total =
+    nights > 0
+      ? nights * accommodation.price_per_night
+      : 0;
 
-  // Price calculation.
-
-  const today = todayLocal();
-
-  const nights = calculateNights(
-    checkIn,
-    checkOut
-  );
-
-  const totalPrice = calculateTotalPrice(
-    accommodation.price_per_night,
-    nights
-  );
-
-  const datesSelected =
-    Boolean(checkIn && checkOut);
-
-  const validStayDates =
-    datesSelected &&
-    nights > 0 &&
-    checkIn >= today;
-
-  const available =
-    validStayDates &&
-    isAccommodationAvailable(
-      accommodation.id,
-      checkIn,
-      checkOut,
-      periods
-    );
-
-
-  // Submit booking.
-
-  function handleSubmit(
-    event: FormEvent<HTMLFormElement>
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
 
-    if (!accommodation) {
-      setError("Accommodation not found.");
-      return;
-    }
-
-    const bookingApiIntegrated = false;
-
-    if (!bookingApiIntegrated) {
-      setError("Booking API integration is not yet complete.");
-      return;
-    }
-
-    if (!accommodation || submitted) {
+    if (busyRef.current) {
       return;
     }
 
     setError("");
 
+    if (!accommodation || !user) {
+      setError(
+        "Accommodation or user information is missing."
+      );
+      return;
+    }
+
+    if (!validDates || !validGuests) {
+      setError(
+        "Please enter valid booking dates and guest count."
+      );
+      return;
+    }
+
     if (!accepted) {
       setError(
-        "Please confirm that you understand this is a demonstration booking."
+        "Please acknowledge the booking information."
       );
-
       return;
     }
 
-    const result = addBooking({
-      accommodationId: accommodation.id,
-      checkIn,
-      checkOut,
-      guests,
-      firstName,
-      lastName,
-      email,
-      specialRequests
-    });
+    busyRef.current = true;
+    setSubmitting(true);
 
-    if (!result.success) {
-      setError(result.error);
-      return;
+    try {
+      const result = await addBooking({
+        accommodation_id: accommodation.id,
+        check_in: checkIn,
+        check_out: checkOut,
+        guests
+      });
+
+      if (!result.success) {
+        setError(result.error);
+        void availability.reload();
+        return;
+      }
+
+      navigate(
+        `/booking-confirmation/${result.booking.id}`,
+        { replace: true }
+      );
+    } finally {
+      busyRef.current = false;
+      setSubmitting(false);
     }
-
-    setSubmitted(true);
-
-    navigate(
-      `/booking-confirmation/${result.booking.id}`,
-      { replace: true }
-    );
   }
 
-
-  // Render page.
-
   return (
-    <div className="booking-page">
-
+    <>
       <Link
         className="back"
-        to={`/accommodations/${accommodation.id}${search}`}
+        to={`/accommodations/${accommodation.id}`}
       >
-        ← Back to accommodation details
+        ← Back to accommodation
       </Link>
 
-      <div
-        className="booking-steps"
-        aria-label="Booking progress"
-      >
-        <span>1. Choose accommodation</span>
+      <h1>Complete your booking</h1>
 
-        <span aria-current="step">
-          2. Your details
-        </span>
-
-        <span>3. Confirmation</span>
-      </div>
-
-      <div className="booking-heading">
-        <p className="eyebrow">
-          Complete your reservation
-        </p>
-
-        <h1>Review & confirm booking</h1>
-
-        <p>
-          Review your stay and enter your guest details.
-        </p>
-      </div>
-
-      <div className="booking-layout">
-
+      <div className="detail-layout">
         <form
-          className="booking-form"
+          className="panel"
           onSubmit={handleSubmit}
+          aria-busy={submitting}
         >
+          <h2>Your stay</h2>
 
-          {/* Stay information */}
+          <label htmlFor="check-in">
+            Check-in
+          </label>
 
-          <section
-            className="panel booking-section"
-            aria-labelledby="stay-heading"
-          >
-            <h2 id="stay-heading">
-              Your stay
-            </h2>
+          <input
+            id="check-in"
+            type="date"
+            min={todayLocal()}
+            value={checkIn}
+            onChange={event =>
+              setCheckIn(event.target.value)
+            }
+            disabled={submitting}
+            required
+          />
 
-            <div className="booking-fields">
+          <label htmlFor="check-out">
+            Check-out
+          </label>
 
-              <label>
-                Check-in
+          <input
+            id="check-out"
+            type="date"
+            min={checkIn || todayLocal()}
+            value={checkOut}
+            onChange={event =>
+              setCheckOut(event.target.value)
+            }
+            disabled={submitting}
+            required
+          />
 
-                <input
-                  type="date"
-                  value={checkIn}
-                  min={today}
-                  onChange={event =>
-                    setCheckIn(event.target.value)
-                  }
-                  required
-                />
-              </label>
+          <label htmlFor="guests">
+            Guests
+          </label>
 
-              <label>
-                Check-out
+          <input
+            id="guests"
+            type="number"
+            min={1}
+            max={accommodation.max_guests}
+            value={guests}
+            onChange={event =>
+              setGuests(
+                Number(event.target.value)
+              )
+            }
+            disabled={submitting}
+            required
+          />
 
-                <input
-                  type="date"
-                  value={checkOut}
-                  min={checkIn || today}
-                  onChange={event =>
-                    setCheckOut(event.target.value)
-                  }
-                  required
-                />
-              </label>
-
-              <label className="full-width">
-                Guests
-
-                <select
-                  value={guests}
-                  onChange={event =>
-                    setGuests(
-                      Number(event.target.value)
-                    )
-                  }
-                  required
-                >
-                  {Array.from(
-                    {
-                      length:
-                        accommodation.max_guests
-                    },
-                    (_, index) => index + 1
-                  ).map(number => (
-                    <option
-                      key={number}
-                      value={number}
-                    >
-                      {number} {
-                        number === 1
-                          ? "guest"
-                          : "guests"
-                      }
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-            </div>
-
-            <p className="muted">
-              Maximum capacity:
-              {" "}
-              {accommodation.max_guests}
-              {" "}
-              guests.
-            </p>
-
-            {datesSelected && (
-              <p
-                className={
-                  available
-                    ? "availability-success"
-                    : "availability-error"
-                }
-                role="status"
-              >
-                {!validStayDates
-                  ? "Please select valid future or current stay dates."
+          {validDates && validGuests && (
+            <div role="status">
+              {availability.loading
+                ? "Checking availability..."
+                : availability.error
+                  ? "Unable to check availability."
                   : available
-                    ? "Available for the selected dates."
-                    : "Not available for the selected dates."
-                }
+                    ? "Available for your selected dates."
+                    : "Unavailable for your selected dates."}
+            </div>
+          )}
+
+          {availability.error && (
+            <>
+              <p role="alert">
+                {availability.error}
               </p>
-            )}
 
-          </section>
-
-
-          {/* Guest details */}
-
-          <section
-            className="panel booking-section"
-            aria-labelledby="guest-heading"
-          >
-            <h2 id="guest-heading">
-              Guest details
-            </h2>
-
-            <p className="muted">
-              Use fictional guest information only.
-            </p>
-
-            <div className="booking-fields">
-
-              <label>
-                First name
-
-                <input
-                  type="text"
-                  value={firstName}
-                  onChange={event =>
-                    setFirstName(event.target.value)
-                  }
-                  placeholder="Alex"
-                  maxLength={80}
-                  required
-                />
-              </label>
-
-              <label>
-                Last name
-
-                <input
-                  type="text"
-                  value={lastName}
-                  onChange={event =>
-                    setLastName(event.target.value)
-                  }
-                  placeholder="Example"
-                  maxLength={80}
-                  required
-                />
-              </label>
-
-              <label className="full-width">
-                Email address
-
-                <input
-                  type="email"
-                  value={email}
-                  onChange={event =>
-                    setEmail(event.target.value)
-                  }
-                  placeholder="alex@example.com"
-                  maxLength={254}
-                  required
-                />
-              </label>
-
-            </div>
-
-            <p className="muted">
-              No real confirmation email will be sent.
-            </p>
-
-          </section>
-
-
-          {/* Special requests */}
-
-          <section
-            className="panel booking-section"
-            aria-labelledby="requests-heading"
-          >
-            <h2 id="requests-heading">
-              Special requests
-            </h2>
-
-            <label>
-              Additional information (optional)
-
-              <textarea
-                value={specialRequests}
-                onChange={event =>
-                  setSpecialRequests(
-                    event.target.value
-                  )
+              <button
+                type="button"
+                onClick={() =>
+                  void availability.reload()
                 }
-                placeholder="Enter any special requests..."
-                rows={4}
-                maxLength={500}
-              />
-            </label>
-
-            <p className="muted">
-              {specialRequests.length}/500 characters
-            </p>
-
-          </section>
-
-
-          {/* Payment information */}
-
-          <section
-            className="panel booking-section"
-            aria-labelledby="payment-heading"
-          >
-            <h2 id="payment-heading">
-              Payment information
-            </h2>
-
-            <div className="booking-notice">
-              This is a demonstration booking.
-              No real payment is required.
-            </div>
-
-            <p>
-              You will not be charged for this reservation.
-            </p>
-
-          </section>
-
-
-          {/* Booking agreement */}
-
-          <section className="panel booking-section">
-
-            <label className="booking-checkbox">
-              <input
-                type="checkbox"
-                checked={accepted}
-                onChange={event =>
-                  setAccepted(event.target.checked)
-                }
-                required
-              />
-
-              <span>
-                I understand that this is a
-                demonstration booking and that
-                no real reservation or payment
-                will be made.
-              </span>
-            </label>
-
-            {error && (
-              <p
-                className="error"
-                role="alert"
               >
-                {error}
-              </p>
-            )}
+                Try again
+              </button>
+            </>
+          )}
 
-            <button
-              className="confirm-booking-button"
-              type="submit"
-              disabled={
-                submitted ||
-                !available ||
-                !accepted
+          <h2>Guest information</h2>
+
+          <p>{user?.full_name}</p>
+          <p>{user?.email}</p>
+
+          <h2>Payment information</h2>
+
+          <p>
+            This is an educational service.
+            No real payment is required.
+          </p>
+
+          <label>
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={event =>
+                setAccepted(
+                  event.target.checked
+                )
               }
-            >
-              {submitted
-                ? "Confirming..."
-                : "Confirm booking"
-              }
-            </button>
+              disabled={submitting}
+            />
 
-            <p className="muted">
-              Booking information is stored
-              temporarily in application memory.
-            </p>
+            I acknowledge the booking information.
+          </label>
 
-          </section>
+          {error && (
+            <p role="alert">{error}</p>
+          )}
 
+          <button
+            type="submit"
+            className="button"
+            disabled={
+              submitting ||
+              !validDates ||
+              !validGuests ||
+              !accepted ||
+              availability.loading ||
+              Boolean(availability.error) ||
+              !available
+            }
+          >
+            {submitting
+              ? "Submitting booking..."
+              : "Confirm booking"}
+          </button>
         </form>
 
+        <aside className="panel booking">
+          <h2>Booking summary</h2>
 
-        {/* Booking summary */}
+          <h3>{accommodation.title}</h3>
 
-        <aside
-          className="panel booking-summary"
-          aria-labelledby="summary-heading"
-        >
+          <p>{accommodation.location}</p>
 
-          {!imageFailed &&
-            accommodation.images[0] ? (
-              <img
-                className="booking-summary-image"
-                src={accommodation.images[0]}
-                alt={accommodation.title}
-                onError={() =>
-                  setImageFailed(true)
-                }
-              />
-            ) : (
-              <div className="photo-fallback">
-                Image unavailable
-              </div>
-            )
-          }
+          {accommodation.images[0] ? (
+            <img
+              src={accommodation.images[0]}
+              alt={accommodation.title}
+            />
+          ) : (
+            <p>Image unavailable</p>
+          )}
 
-          <p className="eyebrow">
-            Selected accommodation
+          <p>
+            {accommodation.review_count > 0
+              ? `${accommodation.rating.toFixed(1)} / 10`
+              : "Not rated yet"}
           </p>
 
-          <h2>{accommodation.title}</h2>
-
-          <p className="muted">
-            {accommodation.location}
+          <p>
+            {money(
+              accommodation.price_per_night
+            )} per night
           </p>
 
-          <span className="rating">
-            {accommodation.rating.toFixed(1)} / 10
-          </span>
+          <p>{nights} nights</p>
 
-          <hr />
+          <p>{guests} guests</p>
 
-          <h2 id="summary-heading">
-            Booking summary
-          </h2>
+          <h3>Estimated total</h3>
 
-          <dl className="booking-summary-list">
-
-            <div>
-              <dt>Check-in</dt>
-              <dd>{checkIn || "Not selected"}</dd>
-            </div>
-
-            <div>
-              <dt>Check-out</dt>
-              <dd>{checkOut || "Not selected"}</dd>
-            </div>
-
-            <div>
-              <dt>Guests</dt>
-              <dd>{guests}</dd>
-            </div>
-
-            <div>
-              <dt>Nights</dt>
-              <dd>{nights}</dd>
-            </div>
-
-          </dl>
-
-          <hr />
-
-          <h2>Price summary</h2>
-
-          <dl className="booking-summary-list">
-
-            <div>
-              <dt>Price per night</dt>
-              <dd>
-                {money(
-                  accommodation.price_per_night
-                )}
-              </dd>
-            </div>
-
-            <div>
-              <dt>Number of nights</dt>
-              <dd>{nights}</dd>
-            </div>
-
-            <div>
-              <dt>Additional fees</dt>
-              <dd>{money(0)}</dd>
-            </div>
-
-          </dl>
-
-          <div
-            className="booking-total"
-            aria-live="polite"
-          >
-            <span>Total price</span>
-
-            <strong>
-              {money(totalPrice)}
-            </strong>
-          </div>
-
-          <p className="muted">
-            No real payment required.
-          </p>
-
+          <strong className="big-price">
+            {money(total)}
+          </strong>
         </aside>
-
       </div>
-
-    </div>
+    </>
   );
 }

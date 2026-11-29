@@ -1,234 +1,169 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { money } from "./data";
+import {
+  Link,
+  useParams
+} from "react-router-dom";
+
+import { useAuth } from "./AuthContext";
 import { useBookings } from "./BookingContext";
 
-// --------------------------------------------------
-// Format booking date
-// --------------------------------------------------
+import {
+  useAccommodations
+} from "./AccommodationContext";
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(value + "T00:00:00Z"));
-}
+import {
+  calculateNights
+} from "./booking";
 
-// --------------------------------------------------
-// Booking confirmation page
-// --------------------------------------------------
+import { money } from "./data";
 
 export function BookingConfirmation() {
   const { bookingId } = useParams();
-  const { getBooking } = useBookings();
-  const booking = getBooking(bookingId || "");
-  const [imageFailed, setImageFailed] = useState(false);
 
-  // Missing booking.
-  if (!booking) {
+  const { user } = useAuth();
+
+  const {
+    getBooking,
+    loading,
+    error,
+    reload
+  } = useBookings();
+
+  const { accommodations } =
+    useAccommodations();
+
+  const booking =
+    getBooking(bookingId || "");
+
+  if (loading) {
     return (
-      <section className="panel empty-state">
-        <h1>Booking not found</h1>
-        <p>
-          This booking is not available in the current application session.
-        </p>
-        <p>
-          Booking information is stored temporarily and is cleared when the page
-          is refreshed.
-        </p>
+      <p role="status">
+        Loading booking information...
+      </p>
+    );
+  }
 
-        <div className="confirmation-actions">
-          <Link className="button button-secondary" to="/my-bookings">
-            My Bookings
-          </Link>
-          <Link className="button" to="/accommodations">
-            Browse stays
-          </Link>
-          <Link className="back-home-link" to="/">
-            Back to home
-          </Link>
-        </div>
+  if (error) {
+    return (
+      <section className="panel">
+        <h1>Unable to load booking</h1>
+
+        <p role="alert">{error}</p>
+
+        <button
+          type="button"
+          onClick={() => void reload()}
+        >
+          Try again
+        </button>
       </section>
     );
   }
 
-  // Confirmation page.
-  return (
-    <div className="confirmation-page">
-      <div className="booking-steps" aria-label="Booking progress">
-        <span>1. Choose accommodation</span>
-        <span>2. Your details</span>
-        <span aria-current="step">3. Confirmation</span>
-      </div>
+  if (!booking) {
+    return (
+      <section className="panel empty-state">
+        <h1>Booking not found</h1>
 
-      <section className="panel confirmation-header">
-        <div
-          className={
-            booking.status === "confirmed"
-              ? "confirmation-icon"
-              : "confirmation-icon confirmation-icon-cancelled"
-          }
-          aria-hidden="true"
+        <Link
+          className="button"
+          to="/my-bookings"
         >
-          {booking.status === "confirmed" ? "✓" : "×"}
-        </div>
-
-        <h1>
-          {booking.status === "confirmed"
-            ? "Booking confirmed!"
-            : "Booking cancelled"}
-        </h1>
-
-        <p>
-          {booking.status === "confirmed"
-            ? "Your demonstration reservation has been successfully created."
-            : "This reservation has been cancelled."}
-        </p>
-
-        <div className="booking-reference">
-          <span>Booking reference</span>
-          <strong>{booking.id.toUpperCase()}</strong>
-        </div>
-
-        <p className="muted">
-          This is a student project. No real reservation has been made.
-        </p>
+          My bookings
+        </Link>
       </section>
+    );
+  }
 
-      <div className="confirmation-grid">
-        {/* Accommodation and stay details */}
-        <section className="panel confirmation-card">
-          <h2>Property & stay details</h2>
+  const accommodation =
+    accommodations.find(
+      item =>
+        item.id === booking.accommodationId
+    );
 
-          {!imageFailed && booking.accommodationImage ? (
-            <img
-              className="confirmation-image"
-              src={booking.accommodationImage}
-              alt={booking.accommodationTitle}
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <div className="photo-fallback">Image unavailable</div>
-          )}
+  const nights = calculateNights(
+    booking.checkIn,
+    booking.checkOut
+  );
 
-          <h3>{booking.accommodationTitle}</h3>
-          <p className="muted">{booking.accommodationLocation}</p>
+  const heading =
+    booking.status === "cancelled"
+      ? "Booking cancelled"
+      : booking.status === "confirmed"
+        ? "Booking confirmed"
+        : "Booking request received";
 
-          <dl className="booking-summary-list">
-            <div>
-              <dt>Check-in</dt>
-              <dd>{formatDate(booking.checkIn)}</dd>
-            </div>
+  return (
+    <section className="panel">
+      <h1>{heading}</h1>
 
-            <div>
-              <dt>Check-out</dt>
-              <dd>{formatDate(booking.checkOut)}</dd>
-            </div>
+      <p role="status">
+        Booking status: {booking.status}
+      </p>
 
-            <div>
-              <dt>Guests</dt>
-              <dd>{booking.guests}</dd>
-            </div>
+      <p>
+        Booking reference: #{booking.id}
+      </p>
 
-            <div>
-              <dt>Nights</dt>
-              <dd>{booking.nights}</dd>
-            </div>
-          </dl>
+      <h2>
+        {accommodation?.title ||
+          `Accommodation #${booking.accommodationId}`}
+      </h2>
 
-          <Link
-            className="button button-secondary"
-            to={`/accommodations/${booking.accommodationId}`}
-          >
-            View accommodation
-          </Link>
-        </section>
+      {accommodation && (
+        <p>{accommodation.location}</p>
+      )}
 
-        {/* Reservation details */}
-        <section className="panel confirmation-card">
-          <h2>Payment & reservation details</h2>
+      <h2>Reservation details</h2>
 
-          <dl className="booking-summary-list">
-            <div>
-              <dt>Price per night</dt>
-              <dd>{money(booking.pricePerNight)}</dd>
-            </div>
+      <dl>
+        <dt>Check-in</dt>
+        <dd>{booking.checkIn}</dd>
 
-            <div>
-              <dt>Number of nights</dt>
-              <dd>{booking.nights}</dd>
-            </div>
+        <dt>Check-out</dt>
+        <dd>{booking.checkOut}</dd>
 
-            <div>
-              <dt>Additional fees</dt>
-              <dd>{money(0)}</dd>
-            </div>
-          </dl>
+        <dt>Nights</dt>
+        <dd>{nights}</dd>
 
-          <div className="booking-total">
-            <span>Total price</span>
-            <strong>{money(booking.totalPrice)}</strong>
-          </div>
+        <dt>Guests</dt>
+        <dd>{booking.guests}</dd>
 
-          <p
-            className={
-              booking.status === "confirmed"
-                ? "availability-success"
-                : "availability-error"
-            }
-          >
-            Status:{" "}
-            {booking.status === "confirmed" ? "Confirmed" : "Cancelled"}
-          </p>
+        <dt>Guest name</dt>
+        <dd>{user?.full_name}</dd>
 
-          <hr />
+        <dt>Email</dt>
+        <dd>{user?.email}</dd>
 
-          <h2>Guest information</h2>
+        {accommodation && (
+          <>
+            <dt>Estimated total</dt>
+            <dd>
+              {money(
+                nights *
+                accommodation.price_per_night
+              )}
+            </dd>
+          </>
+        )}
+      </dl>
 
-          <dl className="booking-summary-list">
-            <div>
-              <dt>Guest name</dt>
-              <dd>
-                {booking.firstName} {booking.lastName}
-              </dd>
-            </div>
+      <p>
+        Your reservation is stored in the
+        booking system.
+      </p>
 
-            <div>
-              <dt>Email</dt>
-              <dd>{booking.email}</dd>
-            </div>
-          </dl>
+      <Link
+        className="button"
+        to="/my-bookings"
+      >
+        View my bookings
+      </Link>
 
-          {booking.specialRequests && (
-            <div className="special-requests-summary">
-              <h3>Special requests</h3>
-              <p>{booking.specialRequests}</p>
-            </div>
-          )}
+      {" "}
 
-          <div className="booking-notice">
-            No payment has been processed. No real confirmation email will be
-            sent.
-          </div>
-        </section>
-      </div>
-
-      {/* Navigation */}
-      <div className="confirmation-actions">
-        <Link className="button" to="/my-bookings">
-          My Bookings
-        </Link>
-
-        <Link className="button button-secondary" to="/accommodations">
-          Browse more stays
-        </Link>
-
-        <Link className="button button-secondary" to="/">
-          Back to home
-        </Link>
-      </div>
-    </div>
+      <Link to="/">
+        Back to home
+      </Link>
+    </section>
   );
 }

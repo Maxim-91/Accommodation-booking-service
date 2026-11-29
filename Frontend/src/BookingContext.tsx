@@ -1,99 +1,304 @@
-import { createContext, useContext, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { useAccommodations } from "./AccommodationContext";
 import {
-  createBooking,
-  getOccupiedPeriods,
-  cancelBooking as cancelBookingRecord,
-} from "./booking";
-import type {
-  Booking,
-  BookingInput,
-  BookingResult,
-  CancellationResult,
-} from "./booking";
-import type { OccupiedPeriod } from "./availability";
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from "react";
 
-// --------------------------------------------------
-// Context interface
-// --------------------------------------------------
+import type { ReactNode } from "react";
+
+import { useAuth } from "./AuthContext";
+
+import {
+  ApiError,
+  bookingApi,
+  getApiErrorMessage
+} from "./api";
+
+import type {
+  ApiBookingInput
+} from "./api";
+
+import {
+  mapServerBooking
+} from "./serverBooking";
+
+import type {
+  ServerBooking,
+  ServerBookingResult
+} from "./serverBooking";
 
 interface BookingContextValue {
-  bookings: Booking[];
-  periods: OccupiedPeriod[];
-  addBooking: (input: BookingInput) => BookingResult;
-  getBooking: (id: string) => Booking | undefined;
-  cancelBooking: (id: string) => CancellationResult;
+  bookings: ServerBooking[];
+  loading: boolean;
+  error: string | null;
+
+  reload: () => Promise<void>;
+
+  addBooking: (
+    input: ApiBookingInput
+  ) => Promise<ServerBookingResult>;
+
+  getBooking: (
+    id: string
+  ) => ServerBooking | undefined;
+
+  cancelBooking: (
+    id: string
+  ) => Promise<ServerBookingResult>;
 }
 
-// --------------------------------------------------
-// Create context
-// --------------------------------------------------
+const BookingContext =
+  createContext<BookingContextValue | undefined>(
+    undefined
+  );
 
-const BookingContext = createContext<BookingContextValue | undefined>(
-  undefined
-);
+export function BookingProvider({
+  children
+}: {
+  children: ReactNode;
+}) {
+  const { token, logout } = useAuth();
 
-// --------------------------------------------------
-// Booking provider
-// --------------------------------------------------
+  const [bookings, setBookings] =
+    useState<ServerBooking[]>([]);
 
-export function BookingProvider({ children }: { children: ReactNode }) {
-  const { accommodations } = useAccommodations();
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const bookingsRef = useRef<Booking[]>([]);
-  const periods = getOccupiedPeriods(bookings);
+  const [loadedToken, setLoadedToken] =
+    useState<string | null>(null);
 
-  // Create a new booking.
-  function addBooking(input: BookingInput): BookingResult {
-    const accommodation = accommodations.find(
-      (item) => item.id === input.accommodationId
-    );
-    const currentPeriods = getOccupiedPeriods(bookingsRef.current);
-    const result = createBooking(input, accommodation, currentPeriods);
+  const [loading, setLoading] =
+    useState(false);
 
-    if (!result.success) {
-      return result;
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
+
+  const revisionRef = useRef(0);
+
+  function handleError(
+    error: unknown,
+    requestToken: string
+  ): string {
+    if (
+      error instanceof ApiError &&
+      error.status === 401 &&
+      tokenRef.current === requestToken
+    ) {
+      logout();
+
+      return "Your session has expired. Please sign in again.";
     }
 
-    const nextBookings = [...bookingsRef.current, result.booking];
-    bookingsRef.current = nextBookings;
-    setBookings(nextBookings);
-
-    return result;
+    return getApiErrorMessage(error);
   }
 
-  // Find a booking by ID.
-  function getBooking(id: string): Booking | undefined {
-    return bookings.find((booking) => booking.id === id);
-  }
+  async function reload() {
+    const requestToken = token;
 
-  // Cancel an existing booking.
-  function cancelBooking(id: string): CancellationResult {
-    const result = cancelBookingRecord(bookingsRef.current, id);
+    const revision = ++revisionRef.current;
 
-    if (!result.success) {
-      return result;
+    if (!requestToken) {
+      setBookings([]);
+      setLoadedToken(null);
+      setLoading(false);
+      setError(null);
+      return;
     }
 
-    const nextBookings = bookingsRef.current.map((booking) =>
-      booking.id === id ? result.booking : booking
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response =
+        await bookingApi.getAll(requestToken);
+
+      if (
+        tokenRef.current === requestToken &&
+        revisionRef.current === revision
+      ) {
+        setBookings(
+          response.map(mapServerBooking)
+        );
+
+        setLoadedToken(requestToken);
+      }
+    } catch (error) {
+      if (
+        tokenRef.current === requestToken &&
+        revisionRef.current === revision
+      ) {
+        setError(
+          handleError(error, requestToken)
+        );
+      }
+    } finally {
+      if (
+        tokenRef.current === requestToken &&
+        revisionRef.current === revision
+      ) {
+        setLoading(false);
+      }
+    }
+  }
+
+  useEffect(() => {
+    setBookings([]);
+    setLoadedToken(null);
+    setError(null);
+
+    void reload();
+
+    return () => {
+      revisionRef.current++;
+    };
+  }, [token]);
+
+  async function addBooking(
+    input: ApiBookingInput
+  ): Promise<ServerBookingResult> {
+    const requestToken = token;
+
+    if (!requestToken) {
+      return {
+        success: false,
+        error: "Please sign in first."
+      };
+    }
+
+    try {
+      const response =
+        await bookingApi.create(
+          input,
+          requestToken
+        );
+
+      const booking =
+        mapServerBooking(response);
+
+      if (
+        tokenRef.current !== requestToken
+      ) {
+        return {
+          success: false,
+          error: "Your session has changed."
+        };
+      }
+
+      revisionRef.current++;
+
+      setBookings(previous => [
+        booking,
+        ...previous.filter(
+          item => item.id !== booking.id
+        )
+      ]);
+
+      setLoadedToken(requestToken);
+      setLoading(false);
+
+      return {
+        success: true,
+        booking
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: handleError(
+          error,
+          requestToken
+        )
+      };
+    }
+  }
+
+  async function cancelBooking(
+    id: string
+  ): Promise<ServerBookingResult> {
+    const requestToken = token;
+
+    if (!requestToken) {
+      return {
+        success: false,
+        error: "Please sign in first."
+      };
+    }
+
+    try {
+      const response =
+        await bookingApi.cancel(
+          Number(id),
+          requestToken
+        );
+
+      const booking =
+        mapServerBooking(response);
+
+      if (
+        tokenRef.current !== requestToken
+      ) {
+        return {
+          success: false,
+          error: "Your session has changed."
+        };
+      }
+
+      revisionRef.current++;
+
+      setBookings(previous =>
+        previous.map(item =>
+          item.id === booking.id
+            ? booking
+            : item
+        )
+      );
+
+      setLoading(false);
+
+      return {
+        success: true,
+        booking
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: handleError(
+          error,
+          requestToken
+        )
+      };
+    }
+  }
+
+  const visibleBookings =
+    token && loadedToken === token
+      ? bookings
+      : [];
+
+  function getBooking(id: string) {
+    return visibleBookings.find(
+      booking => booking.id === id
     );
-
-    bookingsRef.current = nextBookings;
-    setBookings(nextBookings);
-
-    return result;
   }
 
   return (
     <BookingContext.Provider
       value={{
-        bookings,
-        periods,
+        bookings: visibleBookings,
+        loading:
+          loading ||
+          Boolean(
+            token &&
+            loadedToken !== token &&
+            !error
+          ),
+        error,
+        reload,
         addBooking,
         getBooking,
-        cancelBooking,
+        cancelBooking
       }}
     >
       {children}
@@ -101,15 +306,13 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// --------------------------------------------------
-// Custom booking hook
-// --------------------------------------------------
-
 export function useBookings() {
   const context = useContext(BookingContext);
 
   if (!context) {
-    throw new Error("useBookings must be used inside BookingProvider.");
+    throw new Error(
+      "useBookings must be used inside BookingProvider."
+    );
   }
 
   return context;
