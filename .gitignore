@@ -8,6 +8,7 @@ __pycache__/
 .env.test
 .env.*
 !.env.example
+!.env.test.example
 
 # Test and coverage artifacts
 .pytest_cache/
@@ -27,11 +28,6 @@ Frontend/node_modules/
 
 # Frontend production build
 Frontend/dist/
-
-# Frontend environment files
-Frontend/.env
-Frontend/.env.local
-Frontend/.env.*.local
 
 # Playwright end-to-end testing artifacts
 Frontend/playwright-report/
