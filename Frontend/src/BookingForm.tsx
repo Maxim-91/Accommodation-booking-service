@@ -159,23 +159,26 @@ export function BookingForm() {
     setError("");
 
     if (!accommodation || !user) {
-      setError(
-        "Accommodation or user information is missing."
-      );
+      setError("Accommodation or user information is missing.");
       return;
     }
 
     if (!validDates || !validGuests) {
-      setError(
-        "Please enter valid booking dates and guest count."
-      );
+      setError("Please enter valid booking dates and guest count.");
       return;
     }
 
     if (!accepted) {
-      setError(
-        "Please acknowledge the booking information."
-      );
+      setError("Please acknowledge the booking information.");
+      return;
+    }
+
+    if (
+      availability.loading ||
+      availability.error ||
+      !available
+    ) {
+      setError("Please verify accommodation availability before booking.");
       return;
     }
 
@@ -210,8 +213,7 @@ export function BookingForm() {
     <>
       <Link
         className="back"
-        to={`/accommodations/${accommodation.id}`}
-      >
+        to={ `/accommodations/${accommodation.id}` + (params.toString() ? `?${params.toString()}` : "") } >
         ← Back to accommodation
       </Link>
 

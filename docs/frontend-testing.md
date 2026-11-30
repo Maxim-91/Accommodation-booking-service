@@ -1,160 +1,70 @@
-# StayBooking — Frontend User Journey Testing
+# StayBooking - Frontend Testing
 
-## 1. Purpose
+## Scope
 
-This document describes the main frontend user journey verification and continuous integration configuration implemented in Issues #28 and #29.
+Frontend logic tests (#28), frontend CI (#29), backend integration (#31) and browser-based E2E verification (#32).
 
-The objective is to verify that accommodation search, filtering, booking, cancellation, and demonstration authentication work together correctly.
+## Automated testing
 
-## 2. Testing approach
+The Node.js Test Runner executes `Frontend/src/*.test.ts`. Tests cover search and filtering, date validation, availability, booking calculations, authentication logic, API requests and DTO mapping.
 
-The frontend uses the built-in Node.js Test Runner and assertion library.
+`userJourney.test.ts` contains six business-logic journey scenarios using controlled demonstration fixtures. These tests do not render React or verify live PostgreSQL persistence.
 
-The automated user journey tests combine existing frontend business logic functions.
+Playwright complements these tests with browser and API scenarios against FastAPI and a dedicated PostgreSQL database. See [End-to-End Testing](e2e-testing.md).
 
-Manual browser testing complements the automated tests by verifying React views, navigation, form interactions, and shared application state.
+## Local execution
 
-## 3. Automated tests
+From `Frontend` with Node.js 24 or later:
 
-Test file: `Frontend/src/userJourney.test.ts`
-
-| Test scenario                                                            | Result |
-| ------------------------------------------------------------------------ |--------|
-| Registration, login, search, booking, cancellation, and repeated booking | Pass   |
-| Invalid search dates                                                     | Pass   |
-| Booking above guest capacity                                             | Pass   |
-| Unknown destination and empty search results                             | Pass   |
-| Incorrect login password                                                 | Pass   |
-| Repeated booking cancellation                                            | Pass   |
-
-The successful user journey also verifies:
-
-- Search criteria validation.
-- Accommodation filtering.
-- Booking duration and total price.
-- Unique booking references.
-- Booking confirmation data.
-- Booking history data.
-- Overlapping booking prevention.
-- Availability updates after booking creation.
-- Availability restoration after cancellation.
-
-## 4. Manual browser testing
-
-| Scenario                           | Result |
-| ---------------------------------- |--------|
-| Home page and navigation           | Pass   |
-| Account registration               | Pass   |
-| Sign out and repeated sign in      | Pass   |
-| Accommodation search and filtering | Pass   |
-| Accommodation details              | Pass   |
-| Booking form and price calculation | Pass   |
-| Booking confirmation               | Pass   |
-| My Bookings                        | Pass   |
-| Availability update after booking  | Pass   |
-| Booking cancellation               | Pass   |
-| Availability restoration           | Pass   |
-| Repeated booking                   | Pass   |
-| Final sign out                     | Pass   |
-
-## 5. Running the tests
-
-Run the following commands from the Frontend directory:
-
-```bash
-npm test
+```powershell
+npm ci
 npm run lint
+npm test
 npm run build
 ```
 
-To run only the user journey tests:
+Run only the business-logic journey tests:
 
-```bash
+```powershell
 node --experimental-strip-types --test src/userJourney.test.ts
 ```
 
-## 6. Regression testing
+Run E2E tests after configuring the isolated environment:
 
-- [x] All existing automated tests pass.
-- [x] All six new user journey tests pass.
-- [x] TypeScript validation passes.
-- [x] Production build succeeds.
-- [x] Main browser user journey passes.
+```powershell
+npx playwright install chromium
+npm run test:e2e
+```
 
-## 7. Scope and limitations
+## Recorded results
 
-Automated user journey tests verify frontend business logic integration using controlled demonstration data.
+Local execution on 2026-11-30:
 
-They do not render React components or automate browser interactions.
+| Check | Result |
+|---|---|
+| TypeScript validation | Passed |
+| Frontend automated tests | 127 passed, 0 failed, 0 skipped |
+| Production build | Passed |
+| Playwright Chromium | 14 passed, 0 failed, 0 flaky, 0 skipped |
+| Current full-stack manual verification | Not recorded |
 
-Browser interactions are verified manually.
+## Continuous integration
 
-Authentication and booking data are stored temporarily in frontend application memory.
+`.github/workflows/frontend-ci.yml` runs on Ubuntu with Node.js 24 and npm caching. It installs dependencies using `npm ci`, checks TypeScript, runs frontend logic tests and builds the application. This workflow does not require PostgreSQL.
 
-Backend API integration is planned for Issue #31.
+`.github/workflows/e2e-ci.yml` runs the integrated Playwright suite with PostgreSQL and uploads test reports. The latest Issue #32 pull request checks must be verified before merge.
 
-Full end-to-end verification is planned for Issue #32.
+## Manual verification
 
-## 8. Frontend Continuous Integration (Issue #29)
+Check search and price filtering, registration and login, protected navigation, booking totals, confirmation, history, cancellation and availability restoration. Verify desktop, tablet and mobile layouts, keyboard navigation, focus visibility and form errors.
 
-Frontend continuous integration is configured using GitHub Actions.
+Record actual results in the pull request. Previous standalone frontend manual results do not establish current full-stack manual verification.
 
-Workflow file: `.github/workflows/frontend-ci.yml`
+## Limitations
 
-### Workflow triggers
+- Logic tests use controlled fixtures; they are not browser tests.
+- `npm run lint` checks TypeScript application code, not all E2E test files.
+- Chromium and mobile viewport tests do not establish cross-browser compatibility or WCAG compliance.
+- Authentication is held in memory; booking records persist in PostgreSQL.
 
-- Push events affecting frontend files or the frontend workflow.
-- Pull requests targeting the main branch and affecting frontend files or the frontend workflow.
-- Manual workflow execution.
-
-### CI environment
-
-| Component          | Configuration |
-| ------------------ | ------------- |
-| Runner             | Ubuntu        |
-| Node.js            | 24.x          |
-| Package manager    | npm           |
-| Working directory  | Frontend      |
-| Dependency caching | npm cache     |
-
-### Automated checks
-
-| Step                  | Command         |
-| --------------------- | --------------- |
-| Install dependencies  | `npm ci`        |
-| TypeScript validation | `npm run lint`  |
-| Automated tests       | `npm test`      |
-| Production build      | `npm run build` |
-
-The workflow fails if any required command returns a non-zero exit code.
-
-Frontend CI runs independently of the backend, database, and Docker services.
-
-Workflow results are available in the GitHub Actions tab and in the corresponding pull request checks.
-
-### CI verification
-
-- [x] Frontend CI workflow executes successfully.
-- [x] Dependencies are installed successfully.
-- [x] TypeScript validation passes.
-- [x] All automated tests pass.
-- [x] Production build succeeds.
-- [x] Pull request checks are displayed correctly.
-
-## 9. Conclusion
-
-The main frontend user journey was successfully verified through automated business logic integration tests and manual browser testing.
-
-Frontend continuous integration was configured using GitHub Actions.
-
-Dependency installation, TypeScript validation, automated tests, and production build checks were completed successfully according to the recorded verification results.
-
-The frontend testing and CI configuration support regression verification during further development.
-
-Issues #28 and #29 are complete.
-
-Frontend installation, usage, architecture, and development instructions are available in [Frontend Documentation](../FrontendDoc.md).
-
-Backend API integration and full end-to-end verification are planned for Issues #31 and #32.
-
-Related issues: #28, #29, #30.
+Related documentation: [Frontend Documentation](../FrontendDoc.md), [Accessibility Audit](accessibility-audit.md), [End-to-End Testing](e2e-testing.md).

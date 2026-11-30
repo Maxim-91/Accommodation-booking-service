@@ -1,4 +1,6 @@
-# Accommodation booking service
+# Accommodation booking service - StayBooking
+
+An educational full-stack application for finding accommodation and managing bookings using synthetic data.
 
 This project is developed as one shared project for three courses:
 
@@ -13,58 +15,71 @@ Each course focuses on a different part of the same application and adds its own
 
 ---
 
-## Documentation
+## Local setup (Windows PowerShell)
 
-- **[Frontend setup, architecture, usage and tests](FrontendDoc.md)**
-- **[Backend setup, migrations, API and tests](BackendDoc.md)**
-- **[Contributing and Git Workflow](CONTRIBUTING.md)**
-- [Frontend views and architecture](docs/frontend-views.md)
-- [Frontend testing and continuous integration](docs/frontend-testing.md)
-- [Responsive layout and accessibility audit](docs/accessibility-audit.md)
-- [API contract](docs/api-contract.md)
+Requirements: Git, Python 3.13, Node.js 24 or later, npm and Docker Desktop.
 
----
+From the repository root, copy `.env.example` to `.env` if it does not exist. Configure the PostgreSQL password, `DATABASE_URL` and JWT settings. Use a random secret of at least 64 bytes for HS512. Never commit local environment files.
 
-## Frontend Quick Start
+```powershell
+docker compose up -d db
+cd Backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
 
-The current StayBooking frontend can be started independently of the backend.
+In a second terminal, from the repository root:
 
-Requirements:
-
-- Node.js 24.x
-- npm
-- Git
-- A modern web browser
-
-From the repository root, run:
-
-```bash
+```powershell
 cd Frontend
 npm ci
 npm start
 ```
 
-Open the application at:
+| Service | URL |
+|---|---|
+| Frontend | http://127.0.0.1:5173/ |
+| Backend API documentation | http://127.0.0.1:8000/docs |
+| Database health | http://127.0.0.1:8000/health/db |
 
-http://127.0.0.1:8080/
+Vite proxies `/api` requests to FastAPI. The application requires backend accommodation records; use synthetic data only. See the backend documentation for API usage.
 
-Run frontend verification:
+## Testing
 
-```bash
+From `Frontend`:
+
+```powershell
 npm run lint
 npm test
 npm run build
 ```
 
-The frontend currently uses mock accommodation data and temporary in-memory booking and authentication state.
+For E2E testing, configure `.env.test` and the dedicated `accommodation_e2e_test` database as described in [End-to-End Testing](docs/e2e-testing.md). Stop the development servers, keep PostgreSQL running, then execute from `Frontend`:
 
-Backend API integration is planned for Issue #31.
+```powershell
+npx playwright install chromium
+npm run test:e2e
+```
 
-For detailed installation, architecture, usage, and testing instructions, see [Frontend Documentation](FrontendDoc.md).
+Playwright starts and stops both application servers automatically.
+
+Recorded local results (2026-11-30): 127 frontend tests, 37 backend unit tests, 31 API tests, 10 PostgreSQL integration tests and 14 Playwright tests passed (219 total). TypeScript validation and production build passed. See the testing documents for details and verification status.
+
+## Documentation
+
+- [Frontend setup, architecture and usage](FrontendDoc.md)
+- [Backend setup, migrations, API and tests](BackendDoc.md)
+- [Contributing and Git workflow](CONTRIBUTING.md)
+- [Frontend views](docs/frontend-views.md)
+- [Frontend testing and CI](docs/frontend-testing.md)
+- [End-to-end testing](docs/e2e-testing.md)
+- [Responsive layout and accessibility audit](docs/accessibility-audit.md)
+- [API contract](docs/api-contract.md)
 
 ---
 
----
 ## Full Stack -sovelluskehitys: Frontend
 *(Full Stack Application Development: Frontend)*
 
@@ -154,4 +169,24 @@ The project will be considered successful when:
 
 ---
 
+### End-to-end testing
 
+StayBooking uses Playwright to verify the complete accommodation booking journey across the frontend, backend and PostgreSQL database.
+
+End-to-end tests require a dedicated PostgreSQL database named `accommodation_e2e_test`.
+
+Configure the test environment using `.env.test.example` as a template for `.env.test`.
+
+From the Frontend directory:
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+The frontend and backend servers are started automatically by Playwright.
+
+See [End-to-End Testing](docs/e2e-testing.md) for environment configuration, test scenarios and execution instructions.
+
+---
