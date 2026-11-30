@@ -79,7 +79,7 @@ export function Login() {
   // Signed-in users do not need the login form.
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={returnPath} replace />;
   }
 
 

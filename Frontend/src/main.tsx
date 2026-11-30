@@ -969,7 +969,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/accommodations" element={<Listing />} />
           <Route path="/accommodations/:id" element={<Details />} />
-          <Route path="/accommodations/:id/book" element={<BookingForm />} />
+          <Route path="/accommodations/:id/book" element={ <RequireAuth> <BookingForm /> </RequireAuth> } />
           <Route path="/booking-confirmation/:bookingId" element={ <RequireAuth> <BookingConfirmation /> </RequireAuth> } />
           <Route path="/my-bookings" element={ <RequireAuth> <MyBookings /> </RequireAuth> } />
           <Route path="/login" element={<Login />} />
