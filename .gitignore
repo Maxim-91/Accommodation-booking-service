@@ -32,3 +32,9 @@ Frontend/dist/
 Frontend/.env
 Frontend/.env.local
 Frontend/.env.*.local
+
+# Playwright end-to-end testing artifacts
+Frontend/playwright-report/
+Frontend/test-results/
+Frontend/playwright/.cache/
+Frontend/playwright/.auth/
