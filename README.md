@@ -15,58 +15,6 @@ Each course focuses on a different part of the same application and adds its own
 
 ---
 
-## Local setup (Windows PowerShell)
-
-Requirements: Git, Python 3.13, Node.js 24 or later, npm and Docker Desktop.
-
-From the repository root, copy `.env.example` to `.env` if it does not exist. Configure the PostgreSQL password, `DATABASE_URL` and JWT settings. Use a random secret of at least 64 bytes for HS512. Never commit local environment files.
-
-```powershell
-docker compose up -d db
-cd Backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
-```
-
-In a second terminal, from the repository root:
-
-```powershell
-cd Frontend
-npm ci
-npm start
-```
-
-| Service | URL |
-|---|---|
-| Frontend | http://127.0.0.1:5173/ |
-| Backend API documentation | http://127.0.0.1:8000/docs |
-| Database health | http://127.0.0.1:8000/health/db |
-
-Vite proxies `/api` requests to FastAPI. The application requires backend accommodation records; use synthetic data only. See the backend documentation for API usage.
-
-## Testing
-
-From `Frontend`:
-
-```powershell
-npm run lint
-npm test
-npm run build
-```
-
-For E2E testing, configure `.env.test` and the dedicated `accommodation_e2e_test` database as described in [End-to-End Testing](docs/e2e-testing.md). Stop the development servers, keep PostgreSQL running, then execute from `Frontend`:
-
-```powershell
-npx playwright install chromium
-npm run test:e2e
-```
-
-Playwright starts and stops both application servers automatically.
-
-Recorded local results (2026-11-30): 127 frontend tests, 37 backend unit tests, 31 API tests, 10 PostgreSQL integration tests and 14 Playwright tests passed (219 total). TypeScript validation and production build passed. See the testing documents for details and verification status.
-
 ## Documentation
 
 - [Frontend setup, architecture and usage](FrontendDoc.md)
@@ -77,6 +25,169 @@ Recorded local results (2026-11-30): 127 frontend tests, 37 backend unit tests, 
 - [End-to-end testing](docs/e2e-testing.md)
 - [Responsive layout and accessibility audit](docs/accessibility-audit.md)
 - [API contract](docs/api-contract.md)
+
+---
+
+## Fast local setup (Windows PowerShell)
+
+### Step 1 — Prerequisites
+
+Make sure the following software is installed:
+
+- Git
+- Python 3.13
+- Node.js 24+
+- Docker Desktop with Docker Compose
+
+Start Docker Desktop before proceeding.
+
+### Step 2 — Clone the repository
+
+Open PowerShell and run:
+
+```powershell
+git clone https://github.com/Maxim-91/Accommodation-booking-service.git
+cd Accommodation-booking-service
+```
+
+### Step 3 — Configure environment variables
+
+From the repository root, create the local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Generate a JWT signing key:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(64))"
+```
+
+Open `.env` and configure the required variables:
+
+```dotenv
+POSTGRES_PASSWORD=your_local_password
+DATABASE_URL=postgresql+psycopg://accommodation_user:your_local_password@127.0.0.1:5432/accommodation_db
+TOKEN_KEY=your_generated_key
+TOKEN_ALGORITHM=HS512
+```
+
+Replace the placeholder values with your local password and generated JWT key.
+
+The PostgreSQL password must match the password in `DATABASE_URL`.
+
+If `.env` already exists, preserve the existing configuration.
+
+### Step 4 — Start PostgreSQL
+
+From the repository root:
+
+```powershell
+docker compose up -d db
+docker compose ps
+```
+
+Wait until PostgreSQL is running and healthy.
+
+### Step 5 — Set up and start the Backend (Terminal 1)
+
+From the repository root:
+
+```powershell
+cd Backend
+
+python -m venv .venv
+
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+Keep this terminal running.
+
+### Step 6 — Set up and start the Frontend (Terminal 2)
+
+Open a new PowerShell terminal in the repository root:
+
+```powershell
+cd Frontend
+
+npm ci
+
+npm start
+```
+
+Keep this terminal running.
+
+### Step 7 — Open the application
+
+| Service | URL |
+|---|---|
+| Frontend | http://127.0.0.1:5173 |
+| Backend API | http://127.0.0.1:8000 |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+| Backend health check | http://127.0.0.1:8000/health |
+| Database health check | http://127.0.0.1:8000/health/db |
+
+The frontend communicates with the backend through the Vite API proxy.
+
+### Step 8 — Prepare demonstration data
+
+A newly initialized database may not contain accommodation records.
+
+To test the complete booking journey, open Swagger UI, register and authenticate a demonstration user, and create accommodation records using `POST /api/accommodations/`.
+
+Use synthetic data only.
+
+Register a separate traveller account through the frontend to test accommodation search, booking creation and cancellation.
+
+### Subsequent startup
+
+After the initial setup, use the following commands to restart the application.
+
+**Terminal 1 — PostgreSQL and Backend:**
+
+```powershell
+docker compose up -d db
+
+cd Backend
+
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+**Terminal 2 — Frontend:**
+
+```powershell
+cd Frontend
+
+npm start
+```
+
+Both terminals must initially be opened in the repository root.
+
+### Stop the application
+
+Press `Ctrl+C` in both terminals.
+
+From the repository root:
+
+```powershell
+docker compose stop db
+```
+
+PostgreSQL data is preserved in the persistent Docker volume.
+
+### Additional documentation
+
+Detailed frontend and backend documentation, architecture descriptions, API specifications, testing instructions and troubleshooting guides are available in the [docs/](docs/) directory.
 
 ---
 
