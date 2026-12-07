@@ -325,7 +325,7 @@ Previously documented backend test results:
 
 These are historical results from the documented test run on 2026-11-30.
 
-Final verification results must be recorded for the evaluated project revision.
+The documented backend verification on 2026-11-30 recorded 78 passing tests, including 37 unit tests, 31 API tests and 10 PostgreSQL integration tests.
 
 ### 9.2 End-to-End Testing
 
@@ -415,7 +415,9 @@ A requirements-based audit can also be performed:
 
 The environment audit and requirements-based audit have different scopes.
 
-The K2 review recorded 14 known vulnerabilities in three installed Python packages.
+The backend dependency audit performed using `pip-audit` on 2026-12-06 identified 14 known vulnerabilities across three installed Python packages.
+
+The affected dependencies are documented in the dependency security results below.
 
 The findings require evaluation of affected versions, dependency usage, available updates and application impact.
 
@@ -423,30 +425,7 @@ Current audit results and remediation status must be recorded after final verifi
 
 The project must not be described as free of known vulnerabilities without supporting evidence.
 
-## 12. Known Limitations and Handover
-
-The backend is intended for educational use.
-
-Known limitations include:
-
-- No real payment processing.
-- No real email notification service.
-- No commercial production infrastructure.
-- Backend dependency versions are not fully locked.
-- Concurrent booking requests require additional verification.
-- Historical booking prices are not stored separately.
-- Dependency security findings require continued review.
-- Database recovery and rollback require practical verification.
-
-The backend can be handed over using the repository, environment templates, migration history, API documentation and testing instructions.
-
-Local secrets and private keys must not be included in the handover.
-
-A release candidate must be identified using its Git commit SHA.
-
-Restoring an earlier revision requires reviewing dependency compatibility, database migration compatibility and data preservation requirements.
-
-## 13. Testing and dependency security
+## 12. Testing and dependency security
 
 ### Automated test results
 
@@ -474,6 +453,34 @@ The backend dependency audit performed using `pip-audit` on 2026-12-06 identifie
 
 The identified vulnerabilities remain unresolved. The affected dependencies require security assessment, remediation and regression testing before production deployment.
 
+## 13. Verification Results
+
+### Automated tests
+
+The documented full-stack verification on 2026-11-30 recorded the following results:
+
+| Test suite | Result |
+|---|---|
+| Backend unit tests | 37/37 passed |
+| Backend API tests | 31/31 passed |
+| PostgreSQL integration tests | 10/10 passed |
+| Total backend tests | 78/78 passed |
+| Frontend automated tests | 127/127 passed |
+| Playwright E2E tests | 14/14 passed |
+| Total application tests | 219/219 passed |
+
+### Dependency security
+
+The dependency audit performed on 2026-12-06 identified 14 known vulnerabilities affecting the following installed packages:
+
+| Package | Installed version |
+|---|---|
+| dnspython | 2.9.0 |
+| opentelemetry-api | 1.45.1 |
+| pip | 25.0.1 |
+
+Dependency assessment and remediation are included in further backend development.
+
 ## 14. Related Documentation
 
 - [README.md](README.md)
@@ -482,5 +489,5 @@ The identified vulnerabilities remain unresolved. The affected dependencies requ
 - [Frontend Testing](docs/frontend-testing.md)
 - [End-to-End Testing](docs/e2e-testing.md)
 - [Accessibility Audit](docs/accessibility-audit.md)
-- [Course Requirements](docs/course-requirements.md)
+- [Course Requirements and Project Overview](README.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md)
