@@ -1,20 +1,34 @@
-# StayBooking - Frontend Testing
+# StayBooking — Frontend Testing
 
-## Scope
+## 1. Scope
 
-Frontend logic tests (#28), frontend CI (#29), backend integration (#31) and browser-based E2E verification (#32).
+Frontend testing covers application logic, search and filtering, form validation, authentication, API communication, booking calculations and integrated browser-based user journeys.
 
-## Automated testing
+The testing implementation includes Issues #28, #29, #31 and #32.
 
-The Node.js Test Runner executes `Frontend/src/*.test.ts`. Tests cover search and filtering, date validation, availability, booking calculations, authentication logic, API requests and DTO mapping.
+## 2. Automated logic tests
 
-`userJourney.test.ts` contains six business-logic journey scenarios using controlled demonstration fixtures. These tests do not render React or verify live PostgreSQL persistence.
+The Node.js Test Runner executes `Frontend/src/*.test.ts`.
 
-Playwright complements these tests with browser and API scenarios against FastAPI and a dedicated PostgreSQL database. See [End-to-End Testing](e2e-testing.md).
+Test coverage includes:
 
-## Local execution
+- Search parameters and filtering.
+- Date validation.
+- Accommodation availability.
+- Guest capacity.
+- Booking calculations.
+- Authentication logic.
+- API requests and error handling.
+- Backend DTO mapping.
+- Business-logic user journeys.
 
-From `Frontend` with Node.js 24 or later:
+The `userJourney.test.ts` scenarios use controlled demonstration fixtures.
+
+These logic tests do not independently verify React rendering, browser interaction or PostgreSQL persistence.
+
+## 3. Local execution
+
+From `Frontend`:
 
 ```powershell
 npm ci
@@ -23,48 +37,100 @@ npm test
 npm run build
 ```
 
-Run only the business-logic journey tests:
+Run the business-logic journey tests separately:
 
 ```powershell
 node --experimental-strip-types --test src/userJourney.test.ts
 ```
 
-Run E2E tests after configuring the isolated environment:
+## 4. Recorded results
 
-```powershell
-npx playwright install chromium
-npm run test:e2e
-```
-
-## Recorded results
-
-Local execution on 2026-11-30:
+### Verification on 2026-11-30
 
 | Check | Result |
 |---|---|
 | TypeScript validation | Passed |
-| Frontend automated tests | 127 passed, 0 failed, 0 skipped |
+| Frontend automated tests | 127/127 passed |
+| Failed frontend tests | 0 |
+| Skipped frontend tests | 0 |
 | Production build | Passed |
-| Playwright Chromium | 14 passed, 0 failed, 0 flaky, 0 skipped |
-| Current full-stack manual verification | Not recorded |
+| Playwright E2E tests | 14/14 passed |
 
-## Continuous integration
+### K1 verification on 2026-12-06
 
-`.github/workflows/frontend-ci.yml` runs on Ubuntu with Node.js 24 and npm caching. It installs dependencies using `npm ci`, checks TypeScript, runs frontend logic tests and builds the application. This workflow does not require PostgreSQL.
+| Check | Result |
+|---|---|
+| Frontend automated tests | 127/127 passed |
+| Failed frontend tests | 0 |
+| Skipped frontend tests | 0 |
+| Frontend test duration | Approximately 2.99 seconds |
+| Playwright E2E tests | 14/14 passed |
+| TypeScript validation | Passed |
+| Production build | Passed |
+| Production build duration | 1.06 seconds |
 
-`.github/workflows/e2e-ci.yml` runs the integrated Playwright suite with PostgreSQL and uploads test reports. The latest Issue #32 pull request checks must be verified before merge.
+Reviewed application baseline:
 
-## Manual verification
+`4f828fafef94ef40ce9702f6357ca283ce236309`
 
-Check search and price filtering, registration and login, protected navigation, booking totals, confirmation, history, cancellation and availability restoration. Verify desktop, tablet and mobile layouts, keyboard navigation, focus visibility and form errors.
+The K2 review reused the K1 verification results because the application version had not changed between the reviews.
 
-Record actual results in the pull request. Previous standalone frontend manual results do not establish current full-stack manual verification.
+## 5. Integrated E2E testing
 
-## Limitations
+Playwright verifies browser interaction, API integration and database persistence against FastAPI and an isolated PostgreSQL database.
 
-- Logic tests use controlled fixtures; they are not browser tests.
-- `npm run lint` checks TypeScript application code, not all E2E test files.
-- Chromium and mobile viewport tests do not establish cross-browser compatibility or WCAG compliance.
-- Authentication is held in memory; booking records persist in PostgreSQL.
+From `Frontend`, after configuring the E2E environment:
 
-Related documentation: [Frontend Documentation](../FrontendDoc.md), [Accessibility Audit](accessibility-audit.md), [End-to-End Testing](e2e-testing.md).
+```powershell
+npx playwright install chromium
+npm run test:e2e
+npm run test:e2e:report
+```
+
+See [End-to-End Testing](e2e-testing.md).
+
+## 6. Continuous integration
+
+The frontend workflow is defined in:
+
+`.github/workflows/frontend-ci.yml`
+
+It performs dependency installation, TypeScript validation, automated tests and production build generation.
+
+The E2E workflow is defined in:
+
+`.github/workflows/e2e-ci.yml`
+
+The K1 report references successful CI runs:
+
+- [Frontend CI](https://github.com/Maxim-91/Accommodation-booking-service/actions/runs/46912272859/job/143570626155)
+- [Backend CI](https://github.com/Maxim-91/Accommodation-booking-service/actions/runs/46471076840/job/142032774717)
+- [E2E CI](https://github.com/Maxim-91/Accommodation-booking-service/actions/runs/46471076991/job/142032775032)
+
+These are recorded CI references. The individual run commits must be checked when establishing verification for a specific release commit.
+
+## 7. Manual and accessibility evidence
+
+The P2 report documents prototype usability evaluation.
+
+The accessibility audit performed on 2026-11-28 documents responsive layouts, keyboard navigation, Windows Narrator, browser zoom and automated accessibility checks.
+
+The integrated main booking journey is covered by Playwright.
+
+A separate complete manual regression result for the final integrated application is not established by the recorded automated test results.
+
+## 8. Known limitations
+
+- Logic tests use controlled fixtures.
+- `npm run lint` performs TypeScript validation rather than separate ESLint analysis.
+- Browser automation targets Chromium.
+- Mobile browser tests do not establish complete responsive or accessibility compliance.
+- A dedicated E2E assertion for loading-state visibility is not included.
+- Concurrent booking requests are not verified by sequential conflict tests.
+
+## 9. Related documentation
+
+- [Frontend Documentation](../FrontendDoc.md)
+- [End-to-End Testing](e2e-testing.md)
+- [Accessibility Audit](accessibility-audit.md)
+- [Release Readiness](release-readiness.md)
