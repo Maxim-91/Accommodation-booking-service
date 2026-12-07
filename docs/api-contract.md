@@ -40,11 +40,11 @@ The frontend must not assume that all API responses are valid solely because Typ
 
 ### Endpoint Summary
 
-| Method | Endpoint | Authentication |
-|---|---|---|
-| POST | /api/auth/register | No |
-| POST | /api/auth/login | No |
-| GET | /api/auth/me | Yes |
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a user | Public |
+| POST | `/api/auth/login` | Authenticate a user | Public |
+| GET | `/api/auth/me` | Retrieve the current user | Authenticated |
 
 ### Registration
 
@@ -99,13 +99,13 @@ The backend validates the token and associated user identity.
 
 ### Endpoint Summary
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | /api/accommodations/ | List accommodations |
-| GET | /api/accommodations/{id} | Retrieve accommodation |
-| POST | /api/accommodations/ | Create accommodation |
-| PUT | /api/accommodations/{id} | Update accommodation |
-| DELETE | /api/accommodations/{id} | Delete accommodation |
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| GET | `/api/accommodations/` | List accommodations | Public |
+| GET | `/api/accommodations/{accommodation_id}` | Retrieve accommodation details | Public |
+| POST | `/api/accommodations/` | Create accommodation | Authenticated |
+| PUT | `/api/accommodations/{accommodation_id}` | Update accommodation | Owner |
+| DELETE | `/api/accommodations/{accommodation_id}` | Delete accommodation | Owner |
 
 Accommodation creation, modification and deletion require authentication and applicable authorization.
 
@@ -131,28 +131,32 @@ Example:
 GET /api/accommodations/?check_in=2027-01-15&check_out=2027-01-18&guests=2
 ```
 
-Dates must satisfy the backend validation rules.
+When dates are supplied, both dates must be present.
 
-When date-based availability filtering is requested, both dates must be provided.
+Check-out must be later than check-in. Past check-in dates are rejected.
 
-The backend excludes accommodations with conflicting active bookings.
+Guest count must be at least one.
 
-The frontend also applies destination and presentation-related filtering.
+The backend filters accommodation availability and capacity. Overlapping non-cancelled bookings exclude unavailable accommodations.
 
-### Accommodation Data
+Destination and price presentation filters are handled by the frontend rather than unsupported API query parameters.
 
-Important accommodation fields include:
+### Accommodation response
 
-| Field | Description |
+| Field | Type |
 |---|---|
-| id | Accommodation identifier |
-| title | Accommodation title |
-| description | Accommodation description |
-| location | Accommodation location |
-| price_per_night | Nightly price |
-| max_guests | Maximum guest capacity |
-| amenities | Related accommodation amenities |
-| active | Accommodation availability status |
+| `id` | integer |
+| `owner_id` | integer |
+| `title` | string |
+| `description` | string or null |
+| `location` | string |
+| `price_per_night` | decimal |
+| `max_guests` | integer |
+| `amenities` | array |
+| `is_active` | boolean |
+| `created_at` | datetime |
+
+Each amenity contains `id` and `name`.
 
 Exact field requirements and nullable values are defined in OpenAPI.
 
@@ -179,6 +183,12 @@ Illustrative request:
 ```
 
 Successful creation returns HTTP 201.
+
+Successful update: HTTP 200.
+
+Successful deletion: HTTP 204.
+
+Accommodation ownership is checked by the backend for modification and deletion.
 
 ### Retrieve Accommodation
 
@@ -212,11 +222,11 @@ Successful deletion returns HTTP 204.
 
 ### Endpoint Summary
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | /api/bookings/ | Create booking |
-| GET | /api/bookings/ | List personal bookings |
-| DELETE | /api/bookings/{id} | Cancel booking |
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| POST | `/api/bookings/` | Create booking | Authenticated |
+| GET | `/api/bookings/` | List the current user's bookings | Authenticated |
+| DELETE | `/api/bookings/{booking_id}` | Cancel booking | Booking owner |
 
 All booking operations require authentication.
 
@@ -255,28 +265,26 @@ The backend validates:
 
 Successful booking creation returns HTTP 201.
 
-### Booking Data
+### Booking response
 
-Important booking fields include:
-
-| Field | Description |
+| Field | Type |
 |---|---|
-| id | Booking identifier |
-| accommodation_id | Related accommodation |
-| check_in | Arrival date |
-| check_out | Departure date |
-| guests | Number of guests |
-| status | Booking status |
+| `id` | integer |
+| `user_id` | integer |
+| `accommodation_id` | integer |
+| `check_in` | date |
+| `check_out` | date |
+| `guests` | integer |
+| `status` | string |
+| `created_at` | datetime |
 
-The frontend supports the following booking status values:
+The frontend recognizes pending, confirmed and cancelled booking statuses.
 
-- pending
-- confirmed
-- cancelled
+Booking prices are not stored in this response. The frontend calculates estimated totals using current accommodation prices.
 
 The exact response schema is defined in OpenAPI.
 
-### List Personal Bookings
+### Booking history
 
 ```http
 GET /api/bookings/
@@ -289,10 +297,12 @@ The backend determines the user identity from authentication information.
 
 The client does not select another user's booking history through a user identifier.
 
+Successful response: HTTP 200.
+
 ### Cancel Booking
 
 ```http
-DELETE /api/bookings/1
+DELETE /api/bookings/{booking_id}
 Authorization: Bearer <access_token>
 ```
 
@@ -300,7 +310,7 @@ Cancels an eligible booking belonging to the authenticated user.
 
 Cancellation updates the booking status rather than permanently removing the booking record.
 
-Successful cancellation returns HTTP 200.
+Successful response: HTTP 200 with the updated booking.
 
 Repeated cancellation of an already cancelled booking is rejected.
 
