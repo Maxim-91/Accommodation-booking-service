@@ -446,7 +446,35 @@ A release candidate must be identified using its Git commit SHA.
 
 Restoring an earlier revision requires reviewing dependency compatibility, database migration compatibility and data preservation requirements.
 
-## 13. Related Documentation
+## 13. Testing and dependency security
+
+### Automated test results
+
+Full-stack verification completed on 2026-11-30.
+
+| Verification | Result |
+|---|---|
+| Backend unit tests | 37/37 passed |
+| Backend API tests | 31/31 passed |
+| PostgreSQL integration tests | 10/10 passed |
+| Total backend tests | 78/78 passed |
+| Frontend automated tests | 127/127 passed |
+| Playwright E2E tests | 14/14 passed |
+| Total application tests | 219/219 passed |
+
+### Dependency security
+
+The backend dependency audit performed using `pip-audit` on 2026-12-06 identified 14 known vulnerabilities across three packages:
+
+| Package | Installed version |
+|---|---|
+| dnspython | 2.9.0 |
+| opentelemetry-api | 1.45.1 |
+| pip | 25.0.1 |
+
+The identified vulnerabilities remain unresolved. The affected dependencies require security assessment, remediation and regression testing before production deployment.
+
+## 14. Related Documentation
 
 - [README.md](README.md)
 - [Frontend Documentation](FrontendDoc.md)
