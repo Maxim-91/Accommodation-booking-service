@@ -332,7 +332,7 @@ The E2E tests cover the main booking journey and selected validation, authorizat
 
 GitHub Actions provides automated frontend and E2E verification.
 
-Current results must be recorded for the evaluated revision.
+The documented frontend verification on 2026-12-06 recorded 127 passing automated logic tests and 14 passing Playwright end-to-end tests.
 
 See:
 
@@ -359,7 +359,7 @@ The backend must remain available for API-dependent application functionality.
 
 Production build size and browser performance measurements are separate forms of evidence.
 
-Current Lighthouse performance results must be recorded after actual measurement.
+The production build completed successfully on 2026-12-06 in 1.06 seconds.
 
 ## 15. Security and Privacy
 
@@ -448,13 +448,3 @@ Sign in again to retrieve persistent personal bookings.
 - [Accessibility Audit](docs/accessibility-audit.md)
 - [Course Requirements](docs/course-requirements.md)
 - [Contributing](CONTRIBUTING.md)
-
-## 19. Documentation status
-
-This documentation describes the integrated frontend implementation following Issues #31 and #32 and the documentation review in Issue #33.
-
-The recorded verification results originate from the project testing documentation.
-
-Further frontend development focuses on:
-
-Visual interface improvements are tracked in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
