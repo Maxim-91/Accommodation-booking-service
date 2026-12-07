@@ -449,7 +449,7 @@ The contract must be checked against:
 - Frontend API client.
 - Generated OpenAPI specification.
 
-The final manual comparison against the running OpenAPI specification must be recorded during Issue #33 verification.
+The generated OpenAPI specification provides the current runtime API contract and is available at http://127.0.0.1:8000/openapi.json.
 
 ## 16. Related Documentation
 
