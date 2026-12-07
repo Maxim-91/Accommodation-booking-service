@@ -58,21 +58,6 @@ The Vite development server proxies API requests to the backend.
 
 ## 4. Project Structure
 
-```text
-Frontend/
-├── src/
-├── e2e/
-├── index.html
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── vite.config.ts
-├── playwright.config.ts
-├── accessibility-checklist.md
-├── ai-use-log.md
-└── personal-evidence-index.md
-```
-
 ### Main Application Modules
 
 | Module | Responsibility |
@@ -122,17 +107,18 @@ Business rules that protect persistent data are enforced by the backend.
 
 The application includes the following views:
 
-| View | Purpose |
-|---|---|
-| Home | Accommodation search |
-| Search Results | Available accommodation listings |
-| Accommodation Details | Detailed accommodation information |
-| Booking Form | Booking information and confirmation |
-| Booking Confirmation | Created booking details |
-| My Bookings | Personal booking history and cancellation |
-| Sign In | User authentication |
-| Create Account | User registration |
-| Not Found | Invalid route handling |
+| Route | Purpose | Access |
+|---|---|---|
+| `/` | Home and accommodation search | Public |
+| `/accommodations` | Search results | Public |
+| `/accommodations/:id` | Accommodation details | Public |
+| `/accommodations/:id/book` | Booking form | Authenticated |
+| `/booking-confirmation/:bookingId` | Booking confirmation | Authenticated |
+| `/my-bookings` | Booking history | Authenticated |
+| `/login` | Sign in | Public |
+| `/register` | Create account | Public |
+
+Unknown routes display a Not Found view.
 
 Detailed view descriptions are available in [Frontend Views](docs/frontend-views.md).
 
@@ -462,3 +448,9 @@ Sign in again to retrieve persistent personal bookings.
 - [Accessibility Audit](docs/accessibility-audit.md)
 - [Course Requirements](docs/course-requirements.md)
 - [Contributing](CONTRIBUTING.md)
+
+## 19. Documentation status
+
+This documentation describes the integrated frontend implementation following Issues #31 and #32 and the documentation review in Issue #33.
+
+The recorded verification results originate from the project testing documentation.
