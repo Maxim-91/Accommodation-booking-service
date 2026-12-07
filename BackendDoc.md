@@ -1,237 +1,123 @@
-# Backend Documentation - StayBooking
+# StayBooking — Backend Documentation
 
-Technical documentation for the backend of the Accommodation Booking Service.
+## 1. Overview
 
-For initial installation and full-stack startup, follow the **Fast local setup (Windows PowerShell)** section in [README.md](../README.md).
+The StayBooking backend provides a REST API for accommodation management, user authentication and booking management.
 
-## 1. Technology Stack
+The backend is implemented using Python, FastAPI, SQLAlchemy and PostgreSQL.
+
+It is responsible for persistent data storage, authentication, authorization, input validation and business rules.
+
+The backend supports the integrated React and TypeScript frontend.
+
+## 2. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python 3.13, FastAPI, Uvicorn | Backend and REST API |
-| SQLAlchemy | Database access and ORM |
-| PostgreSQL | Persistent data storage |
+| Python 3.13 | Programming language |
+| FastAPI | REST API framework |
+| Pydantic | Request and response data validation |
+| SQLAlchemy | Object-relational mapping |
+| PostgreSQL | Relational database |
 | Alembic | Database migrations |
-| Pydantic | Request validation and serialization |
-| Argon2 | Password hashing |
 | PyJWT | JWT authentication |
-| python-dotenv | Environment configuration |
-| unittest, coverage.py | Automated testing and code coverage |
+| Argon2 | Password hashing |
 | Docker Compose | Local database environment |
+| unittest | Automated backend testing |
+| coverage.py | Code coverage |
 | GitHub Actions | Continuous integration |
 
-Dependencies are defined in `Backend/requirements.txt` and `Backend/requirements-dev.txt`.
+## 3. Backend Architecture
 
-## 2. Architecture and Project Structure
-
-The backend uses a layered architecture with dependency injection and centralized exception handling.
+The backend uses a layered architecture.
 
 ```text
-React Frontend
-      |
-      v
-REST API / Controllers
-      |
-      v
-Services / Business Logic
-      |
-      v
+HTTP Request
+     |
+Controller
+     |
+DTO Validation
+     |
+Service Layer
+     |
 SQLAlchemy ORM
-      |
-      v
+     |
 PostgreSQL
 ```
 
-### Project structure
+Controllers define API endpoints and delegate application operations to services.
 
-| File / Directory | Responsibility |
+Services implement business rules, authorization checks and database operations.
+
+DTOs define structured request and response data.
+
+Database models define persistent entities and relationships.
+
+Centralized exception handling converts application errors into HTTP responses.
+
+## 4. Project Structure
+
+```text
+Backend/
+├── alembic/
+├── controllers/
+├── dtos/
+├── factories/
+├── models/
+├── services/
+├── tools/
+├── tests/
+├── database.py
+├── main.py
+├── e2e_server.py
+├── alembic.ini
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+| Component | Responsibility |
 |---|---|
-| `Backend/main.py` | FastAPI application and exception handlers |
-| `Backend/database.py` | Database engine and sessions |
-| `Backend/controllers/` | REST API endpoints |
-| `Backend/services/` | Business logic and authorization |
-| `Backend/models/` | Database entities and relationships |
-| `Backend/dtos/` | Request and response schemas |
-| `Backend/factories/` | Dependency construction and injection |
-| `Backend/tools/` | Password and JWT utilities |
-| `Backend/alembic/` | Database migrations |
-| `Backend/tests/unit/` | Unit tests |
-| `Backend/tests/api/` | API tests |
-| `Backend/tests/integration/` | PostgreSQL integration tests |
-| `Backend/e2e_server.py` | Isolated backend startup for E2E tests |
+| controllers | HTTP endpoints |
+| dtos | Request and response validation |
+| factories | Service construction and dependency configuration |
+| models | Database entities and relationships |
+| services | Business logic and database operations |
+| tools | Authentication and supporting implementations |
+| tests | Unit, API and integration testing |
+| alembic | Database migration history |
+| database.py | Database configuration and sessions |
+| main.py | Application initialization and error handling |
+| e2e_server.py | Dedicated E2E backend startup |
 
-### Service layer
+## 5. Installation and Running
 
-- **UserService** — registration and authentication.
-- **AccommodationService** — accommodation management, ownership and availability.
-- **BookingService** — booking creation, validation, retrieval and cancellation.
+### Prerequisites
 
-Controllers delegate business operations to services. FastAPI dependency injection and factories provide database sessions, services and authentication dependencies.
+- Python 3.13.
+- Docker Desktop.
+- Docker Compose.
+- Configured root `.env` file.
 
-## 3. Environment Configuration
-
-Environment files are located in the repository root.
-
-| File | Purpose | Tracked by Git |
-|---|---|---|
-| `.env.example` | Development configuration template | Yes |
-| `.env` | Local development configuration | No |
-| `.env.test.example` | Testing configuration template | Yes |
-| `.env.test` | Local testing configuration | No |
-
-### 3.1. Development environment
+Follow the environment configuration instructions in [README.md](README.md).
 
 From the repository root:
-
-```powershell
-if (-not (Test-Path .env)) {
-    Copy-Item .env.example .env
-}
-```
-
-Configure `.env`:
-
-```dotenv
-POSTGRES_PASSWORD=YOUR_PASSWORD
-DATABASE_URL=postgresql+psycopg://accommodation_user:YOUR_PASSWORD@127.0.0.1:5432/accommodation_db
-TOKEN_KEY=YOUR_GENERATED_KEY
-TOKEN_ALGORITHM=HS512
-```
-
-### 3.2. Testing environment
-
-From the repository root:
-
-```powershell
-if (-not (Test-Path .env.test)) {
-    Copy-Item .env.test.example .env.test
-}
-```
-
-Configure `.env.test`:
-
-```dotenv
-TEST_DATABASE_URL=postgresql+psycopg2://accommodation_user:YOUR_PASSWORD@127.0.0.1:5432/accommodation_db_test
-E2E_DATABASE_URL=postgresql+psycopg2://accommodation_user:YOUR_PASSWORD@127.0.0.1:5432/accommodation_e2e_test
-TOKEN_KEY=YOUR_TEST_KEY
-TOKEN_ALGORITHM=HS512
-```
-
-Replace placeholders with local credentials. The database passwords must match the PostgreSQL configuration. URL-encode special characters in connection strings when necessary.
-
-Generate a random JWT signing key:
-
-```powershell
-python -c "import secrets; print(secrets.token_hex(64))"
-```
-
-Use separate development and testing keys.
-
-**Important:** The integration test helper reads `TEST_DATABASE_URL` from the process environment. The `unittest` runner does not automatically load `.env.test`.
-
-Existing environment variables may override dotenv configuration.
-
-## 4. PostgreSQL and Database Migrations
-
-### 4.1. Database environments
-
-| Database | Purpose |
-|---|---|
-| `accommodation_db` | Local development |
-| `accommodation_db_test` | PostgreSQL integration tests |
-| `accommodation_e2e_test` | Playwright E2E tests |
-
-Local PostgreSQL configuration:
-
-| Setting | Value |
-|---|---|
-| PostgreSQL version | 17 |
-| Docker service | `db` |
-| Container | `accommodation-postgres` |
-| Host | `127.0.0.1` |
-| Port | `5432` |
-| Username | `accommodation_user` |
-
-Start PostgreSQL from the repository root:
 
 ```powershell
 docker compose up -d db
-docker compose ps
-```
+cd Backend
 
-List existing databases:
+python -m venv .venv
 
-```powershell
-docker exec accommodation-postgres psql -U accommodation_user -d postgres -c "\l"
-```
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
 
-Create the testing databases if they do not already exist:
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-```powershell
-docker exec accommodation-postgres psql -U accommodation_user -d postgres -c "CREATE DATABASE accommodation_db_test;"
-
-docker exec accommodation-postgres psql -U accommodation_user -d postgres -c "CREATE DATABASE accommodation_e2e_test;"
-```
-
-The development database is initialized by Docker Compose. Database contents are preserved in a persistent Docker volume.
-
-Never run automated database tests against the development database.
-
-### 4.2. Database models and relationships
-
-The main database entities are `User`, `Accommodation`, `Booking` and `Amenity`.
-
-| Relationship | Type |
-|---|---|
-| User → Accommodation | One-to-many |
-| User → Booking | One-to-many |
-| Accommodation → Booking | One-to-many |
-| Accommodation ↔ Amenity | Many-to-many |
-
-The accommodation service uses SQLAlchemy's `selectinload()` to load related amenities and avoid separate amenity queries for each accommodation in the relevant listing query.
-
-### 4.3. Alembic migrations
-
-Run the following commands from the `Backend` directory.
-
-Apply migrations:
-
-```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
-```
 
-Inspect the migration state:
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic current
-.\.venv\Scripts\python.exe -m alembic history
-.\.venv\Scripts\python.exe -m alembic heads
-```
-
-Generate a migration after modifying database models:
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic revision --autogenerate -m "describe schema changes"
-```
-
-Roll back the latest migration if necessary:
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic downgrade -1
-```
-
-Review generated migrations before applying them. Verify that `DATABASE_URL` points to the intended database before performing migration operations.
-
-## 5. Running the Backend
-
-Complete the initial setup described in [README.md](../README.md) and make sure PostgreSQL is running.
-
-From the `Backend` directory:
-
-```powershell
-.\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
+
+### Service URLs
 
 | Service | URL |
 |---|---|
@@ -239,251 +125,334 @@ From the `Backend` directory:
 | Swagger UI | http://127.0.0.1:8000/docs |
 | ReDoc | http://127.0.0.1:8000/redoc |
 | OpenAPI | http://127.0.0.1:8000/openapi.json |
-| Application health | http://127.0.0.1:8000/health |
-| Database health | http://127.0.0.1:8000/health/db |
+| Health check | http://127.0.0.1:8000/health |
+| Database health check | http://127.0.0.1:8000/health/db |
 
-Press `Ctrl+C` to stop the backend.
+## 6. Database and Migrations
 
-## 6. REST API
+PostgreSQL provides persistent application storage.
 
-### Authentication
+The database contains entities for users, accommodations, bookings and amenities.
 
-| Method | Endpoint | Access |
-|---|---|---|
-| POST | `/api/auth/register` | Public |
-| POST | `/api/auth/login` | Public |
-| GET | `/api/auth/me` | Authenticated |
+### Relationships
 
-### Accommodations
+The database implements one-to-many relationships between users, accommodations and bookings.
 
-| Method | Endpoint | Access |
-|---|---|---|
-| GET | `/api/accommodations/` | Public |
-| GET | `/api/accommodations/{id}` | Public |
-| POST | `/api/accommodations/` | Authenticated |
-| PUT | `/api/accommodations/{id}` | Authorized |
-| DELETE | `/api/accommodations/{id}` | Authorized |
+An accommodation can have multiple bookings.
 
-Availability and capacity filters: `check_in`, `check_out`, `guests`.
+A user can have multiple bookings.
 
-### Bookings
+Accommodations and amenities have a many-to-many relationship.
 
-| Method | Endpoint | Access |
-|---|---|---|
-| GET | `/api/bookings/` | Authenticated |
-| POST | `/api/bookings/` | Authenticated |
-| DELETE | `/api/bookings/{id}` | Booking owner |
+SQLAlchemy manages database relationships and queries.
 
-Cancelling a booking changes its status instead of permanently deleting the record.
+### Eager Loading
 
-### Manual API verification
+Accommodation queries use `selectinload` to load related amenities.
 
-Use Swagger UI to verify the following workflow:
+This approach avoids issuing a separate lazy-loading query for each accommodation when retrieving related amenities.
 
-1. Register and authenticate a demonstration accommodation owner.
-2. Create an accommodation using `POST /api/accommodations/`.
-3. Register and authenticate a separate traveller.
-4. Search for available accommodation.
-5. Create a booking using `POST /api/bookings/`.
-6. Retrieve and cancel the booking.
-7. Verify that the accommodation is available again.
+### Migrations
 
-Protected requests require:
+Database schema changes are managed through Alembic.
+
+Apply existing migrations:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Inspect the current migration:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic current
+```
+
+Inspect migration history:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic history
+```
+
+Database migrations must be reviewed before restoring an earlier application revision.
+
+## 7. Authentication and Authorization
+
+The backend provides registration, login and authenticated user information.
+
+Passwords are hashed using Argon2.
+
+Authentication uses JWT access tokens.
+
+Protected requests include:
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-Use synthetic data and future booking dates.
+The backend supports symmetric and asymmetric token implementations.
 
-The generated OpenAPI documentation is the primary reference for implemented endpoints and request schemas.
+The token algorithm is selected through environment configuration and service construction.
 
-## 7. Authentication and Authorization
+The standard local configuration uses HS512.
 
-Passwords are hashed using Argon2. Successful authentication returns a JWT access token.
+Secret signing keys are configured outside committed source code.
 
-The backend provides two implementations of the abstract token interface:
+Authorization is enforced by backend services.
 
-| Implementation | Algorithm | Key type |
-|---|---|---|
-| `SymmetricTokenTool` | HS512 | Shared secret |
-| `AsymmetricTokenTool` | RS256 | RSA key pair |
+Users can retrieve and cancel their own bookings.
 
-The token factory selects the implementation using `TOKEN_ALGORITHM`. HS512 is the default configuration. RS256 requires separate RSA key configuration.
+Accommodation modification and deletion are subject to ownership and applicable authorization rules.
 
-Authorization is enforced by the backend:
+Frontend route protection is not treated as a security boundary.
 
-- Protected endpoints require a valid access token.
-- Accommodation modification and deletion require appropriate permissions.
-- Users can retrieve and cancel only their own bookings.
-- Resource ownership is determined from authenticated identity.
+## 8. REST API and Business Rules
 
-Frontend route protection does not replace backend authorization.
+### Authentication Endpoints
 
-Never commit environment files, database credentials or private signing keys.
-
-## 8. Business Rules and Error Handling
-
-### 8.1. Booking validation
-
-The backend rejects:
-
-- Check-in dates in the past.
-- Invalid date ranges.
-- Non-positive guest counts.
-- Guest counts exceeding accommodation capacity.
-- Bookings for nonexistent or inactive accommodations.
-- Overlapping non-cancelled bookings.
-- Unauthorized cancellation.
-- Repeated cancellation of cancelled bookings.
-
-Request structure is validated through Pydantic DTOs. Domain-specific rules are enforced in the service layer.
-
-Cancelled bookings no longer block accommodation availability.
-
-### 8.2. Centralized exception handling
-
-Application exception handlers are configured in `main.py`.
-
-| HTTP status | Meaning |
+| Method | Endpoint |
 |---|---|
-| 200 | Successful operation |
-| 201 | Resource created |
-| 204 | Successful operation without response body |
-| 401 | Missing or invalid authentication |
-| 403 | Insufficient permissions |
-| 404 | Resource not found |
-| 409 | Business-rule or booking conflict |
-| 422 | Request validation failure |
-| 500 | Unexpected internal error |
+| POST | /api/auth/register |
+| POST | /api/auth/login |
+| GET | /api/auth/me |
 
-API errors use the `detail` response field. FastAPI validation errors may contain structured validation information.
+### Accommodation Endpoints
 
-## 9. Automated Testing and Code Coverage
+| Method | Endpoint |
+|---|---|
+| GET | /api/accommodations/ |
+| GET | /api/accommodations/{id} |
+| POST | /api/accommodations/ |
+| PUT | /api/accommodations/{id} |
+| DELETE | /api/accommodations/{id} |
 
-The backend uses Python's built-in `unittest` framework.
+### Booking Endpoints
 
-### 9.1. Run backend tests
+| Method | Endpoint |
+|---|---|
+| POST | /api/bookings/ |
+| GET | /api/bookings/ |
+| DELETE | /api/bookings/{id} |
 
-Execute the following commands from the `Backend` directory.
+The generated OpenAPI specification is the authoritative reference for exact request and response schemas.
 
-Unit tests:
+See [API Contract](docs/api-contract.md).
+
+### Business Rules
+
+The service layer enforces rules including:
+
+- Booking dates must be valid.
+- Bookings cannot start in the past.
+- Check-out must occur after check-in.
+- Guest capacity must not be exceeded.
+- The selected accommodation must be available.
+- Overlapping active bookings are rejected.
+- Users cannot access or cancel bookings belonging to other users.
+- Cancelled bookings cannot be cancelled repeatedly.
+
+Accommodation availability is filtered using database queries.
+
+The booking service validates availability again before creating a booking.
+
+Sequential overlap prevention is implemented and tested. Concurrent booking requests require additional verification.
+
+### Error Handling
+
+Centralized exception handlers provide HTTP error responses for invalid operations.
+
+Typical response codes include:
+
+- 401 Unauthorized.
+- 403 Forbidden.
+- 404 Not Found.
+- 409 Conflict.
+- 422 Unprocessable Entity.
+- 500 Internal Server Error.
+
+Unexpected internal exceptions are not intended to expose sensitive server details to clients.
+
+## 9. Automated Testing
+
+### 9.1 Backend Test Suites
+
+The backend includes:
+
+- Unit tests for application logic.
+- API tests for HTTP behavior.
+- PostgreSQL integration tests.
+
+Install development dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Run unit tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests/unit -v
 ```
 
-API tests:
+Run API tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests/api -v
 ```
 
-PostgreSQL integration tests:
+### PostgreSQL Integration Tests
 
-Before running integration tests, start PostgreSQL, create `accommodation_db_test` and configure `.env.test` as described in Sections 3 and 4.
+Integration tests require a dedicated PostgreSQL test database.
 
-Load the testing environment explicitly and execute the integration suite:
+Configure `.env.test` using the provided example file.
+
+Verify that `TEST_DATABASE_URL` refers to the dedicated test database rather than the development database.
+
+From the Backend directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "import unittest; from dotenv import load_dotenv; load_dotenv('../.env.test', override=True); suite = unittest.defaultTestLoader.discover('tests/integration'); result = unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(not result.wasSuccessful())"
 ```
 
-The integration test helper checks that the database name ends with `_test` and applies the required migrations.
+Previously documented backend test results:
 
-Verify that the required integration tests are executed rather than skipped.
-
-### 9.2. Recorded test results
-
-Local verification recorded on 2026-11-30:
-
-| Test category | Result |
+| Test suite | Passed |
 |---|---:|
-| Backend unit tests | 37/37 passed |
-| Backend API tests | 31/31 passed |
-| PostgreSQL integration tests | 10/10 passed |
-| **Backend total** | **78/78 passed** |
-| Playwright E2E tests | 14/14 passed |
+| Unit tests | 37 |
+| API tests | 31 |
+| PostgreSQL integration tests | 10 |
+| Total | 78 |
 
-E2E tests verify the complete booking journey across the frontend, backend and PostgreSQL.
+These are historical results from the documented test run on 2026-11-30.
 
-See [e2e-testing.md](e2e-testing.md) for E2E configuration and execution instructions.
+Final verification results must be recorded for the evaluated project revision.
 
-### 9.3. Code coverage
+### 9.2 End-to-End Testing
 
-From the `Backend` directory:
+The integrated application includes Playwright E2E tests.
+
+The E2E environment uses a dedicated PostgreSQL database and backend startup script.
+
+The tests cover the main booking journey and selected validation, authorization and resilience scenarios.
+
+See [End-to-End Testing](docs/e2e-testing.md).
+
+### 9.3 Code Coverage
+
+Code coverage can be collected for selected backend modules using coverage.py.
+
+From the Backend directory:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m coverage erase
-```
 
-Collect coverage from unit and API tests:
-
-```powershell
 .\.venv\Scripts\python.exe -m coverage run --source=services,controllers,tools,factories -m unittest discover -s tests/unit -v
 
 .\.venv\Scripts\python.exe -m coverage run --append --source=services,controllers,tools,factories -m unittest discover -s tests/api -v
+
+.\.venv\Scripts\python.exe -m coverage report -m
 ```
 
-Generate coverage reports:
+Generate an HTML report:
 
 ```powershell
-.\.venv\Scripts\python.exe -m coverage report -m
 .\.venv\Scripts\python.exe -m coverage html
 Start-Process .\htmlcov\index.html
 ```
 
-This report measures the selected backend packages using unit and API tests. It does not include integration or E2E coverage.
+The resulting percentage describes the selected backend modules exercised by the included test suites.
+
+Current coverage percentage: not yet recorded for the final documentation revision.
 
 ## 10. Continuous Integration
 
-GitHub Actions workflow definitions are located in `.github/workflows/`.
+GitHub Actions provides automated backend verification.
 
-| Workflow | Verification |
-|---|---|
-| Backend CI | Unit, API and PostgreSQL integration tests |
-| Frontend CI | TypeScript validation, frontend tests and build |
-| End-to-End CI | Playwright booking journey tests |
+The backend CI workflow includes Python setup, dependency installation, PostgreSQL configuration and automated test execution.
 
-The CI environment uses dedicated test database configuration and does not depend on local environment files.
+A separate E2E workflow verifies the integrated application.
 
-Current results are available in [GitHub Actions](https://github.com/Maxim-91/Accommodation-booking-service/actions).
+CI results are available in:
 
-Development conventions are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+https://github.com/Maxim-91/Accommodation-booking-service/actions
 
-## 11. Troubleshooting
+Development uses feature branches and Pull Requests.
 
-| Problem | Solution |
-|---|---|
-| PostgreSQL connection refused | Start Docker Desktop and check `docker compose ps`. |
-| Database authentication failed | Verify credentials and database URLs. |
-| Alembic migration fails | Check `DATABASE_URL` and run `alembic current` using the virtual environment. |
-| Missing Python dependencies | Reinstall `requirements.txt` using the virtual environment. |
-| Integration tests skipped | Configure `TEST_DATABASE_URL` and verify the test database. |
-| E2E startup fails | Check `.env.test`, the E2E database and occupied ports. |
-| HTTP 401 | Authenticate again and use a valid JWT. |
-| HTTP 409 | Check booking dates, availability and booking status. |
-| Empty accommodation list | Create synthetic accommodation records through the API. |
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Changing `POSTGRES_PASSWORD` in `.env` does not automatically update the password of an existing PostgreSQL database.
+## 11. Security and Dependency Management
 
-Do not remove the Docker database volume unless an intentional data reset is required.
+Implemented security measures include:
 
-## 12. Known Limitations
+- Password hashing.
+- JWT authentication.
+- Authorization and ownership checks.
+- Input validation.
+- Centralized error handling.
+- Environment-based secret configuration.
+- Separate development and test databases.
 
-- The application is intended for educational use, not production deployment.
-- JWT refresh token functionality is outside the current scope.
-- Booking prices are not stored as immutable historical price snapshots.
-- Sequential booking conflict validation does not guarantee concurrent booking safety.
-- Only synthetic data should be used.
+Backend dependencies are defined in:
+
+- `requirements.txt`
+- `requirements-dev.txt`
+
+Not all backend dependency versions are fully locked.
+
+Dependency security checks can be performed using pip-audit.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pip-audit
+
+.\.venv\Scripts\python.exe -m pip_audit
+```
+
+A requirements-based audit can also be performed:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip_audit -r requirements.txt
+```
+
+The environment audit and requirements-based audit have different scopes.
+
+The K2 review recorded 14 known vulnerabilities in three installed Python packages.
+
+The findings require evaluation of affected versions, dependency usage, available updates and application impact.
+
+Current audit results and remediation status must be recorded after final verification.
+
+The project must not be described as free of known vulnerabilities without supporting evidence.
+
+## 12. Known Limitations and Handover
+
+The backend is intended for educational use.
+
+Known limitations include:
+
+- No real payment processing.
+- No real email notification service.
+- No commercial production infrastructure.
+- Backend dependency versions are not fully locked.
+- Concurrent booking requests require additional verification.
+- Historical booking prices are not stored separately.
+- Dependency security findings require continued review.
+- Database recovery and rollback require practical verification.
+
+The backend can be handed over using the repository, environment templates, migration history, API documentation and testing instructions.
+
+Local secrets and private keys must not be included in the handover.
+
+A release candidate must be identified using its Git commit SHA.
+
+Restoring an earlier revision requires reviewing dependency compatibility, database migration compatibility and data preservation requirements.
 
 ## 13. Related Documentation
 
-- [README.md](../README.md) — project overview and full-stack setup.
-- [FrontendDoc.md](FrontendDoc.md) — frontend documentation.
-- [api-contract.md](api-contract.md) — API reference.
-- [frontend-testing.md](frontend-testing.md) — frontend testing.
-- [e2e-testing.md](e2e-testing.md) — end-to-end testing.
-- [CONTRIBUTING.md](../CONTRIBUTING.md) — development workflow.
-- 
+- [README.md](README.md)
+- [Frontend Documentation](FrontendDoc.md)
+- [API Contract](docs/api-contract.md)
+- [Frontend Testing](docs/frontend-testing.md)
+- [End-to-End Testing](docs/e2e-testing.md)
+- [Accessibility Audit](docs/accessibility-audit.md)
+- [Course Requirements](docs/course-requirements.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md)
