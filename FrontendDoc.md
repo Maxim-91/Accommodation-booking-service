@@ -2,480 +2,463 @@
 
 ## 1. Overview
 
-StayBooking is a responsive accommodation booking frontend developed as part of the Accommodation Booking Service project.
+StayBooking is a responsive accommodation booking web application developed using React, TypeScript and Vite.
 
-The application allows users to search for accommodations, compare available options, view property details, create demonstration bookings, manage reservations, and use demonstration registration and login functionality.
+The frontend is integrated with a FastAPI backend and PostgreSQL database.
 
-The frontend currently operates independently of the backend using local mock accommodation data and temporary in-memory application state.
+The application supports accommodation search, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
 
-Backend API integration is planned for Issue #31.
+The project is intended for educational use with synthetic data.
 
 ## 2. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| React 19 | User interface development |
-| TypeScript | Static typing and type validation |
-| Vite 7 | Development server and production build |
-| React Router 7 | Client-side routing |
-| React Context API | Shared booking and authentication state |
-| CSS | Responsive layouts and visual styling |
-| Node.js 24 | Frontend development and testing environment |
-| npm | Dependency management |
-| Node.js Test Runner | Automated frontend testing |
+| React | User interface components |
+| TypeScript | Static type checking |
+| Vite | Development server and production build |
+| React Router | Client-side navigation |
+| React Context API | Shared application state |
+| React hooks | State and asynchronous operations |
+| CSS | Styling and responsive layouts |
+| Fetch API | HTTP communication |
+| Node.js test runner | Automated frontend tests |
+| Playwright | End-to-end testing |
 | GitHub Actions | Continuous integration |
 
-The frontend uses plain CSS and does not require an additional UI component framework.
+## 3. Installation and Running
 
-## 3. Prerequisites
+### Prerequisites
 
-Before running the frontend, install:
+- Node.js 24 or newer.
+- npm.
+- Running FastAPI backend.
+- Running PostgreSQL database.
+- Configured backend environment variables.
 
-- Git.
-- Node.js 24.x.
-- npm, included with Node.js.
-- A modern web browser.
-- A suitable source code editor or IDE.
+Follow the full-stack setup instructions in [README.md](README.md).
 
-PyCharm Community Edition or Visual Studio Code can be used for development.
+From the repository root:
 
-Docker, PostgreSQL, and a running backend server are not required for the current standalone frontend.
-
-Verify the installed versions:
-
-```bash
-node --version
-npm --version
-git --version
-```
-
-## 4. Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Maxim-91/Accommodation-booking-service.git
-```
-
-Navigate to the frontend directory:
-
-```bash
-cd Accommodation-booking-service/Frontend
-```
-
-Install dependencies:
-
-```bash
+```powershell
+cd Frontend
 npm ci
-```
-
-The `npm ci` command installs dependencies using the committed `package-lock.json` file.
-
-For an existing local repository, navigate directly to its `Frontend` directory.
-
-## 5. Running the Frontend
-
-Start the development server:
-
-```bash
 npm start
 ```
 
-Open the application in a browser:
+The frontend is available at:
 
-http://127.0.0.1:8080/
+http://127.0.0.1:5173
 
-The development server supports automatic updates when source files are modified.
+The backend is expected to be available at:
 
-To stop the server, press `Ctrl+C` in the terminal.
+http://127.0.0.1:8000
 
-An alternative development command is:
+The Vite development server proxies API requests to the backend.
 
-```bash
-npm run dev
-```
-
-When using this command, open the URL displayed by Vite in the terminal.
-
-## 6. Project Structure
-
-The main frontend files and directories are organized as follows:
+## 4. Project Structure
 
 ```text
-Accommodation-booking-service/
-├── .github/
-│   └── workflows/
-│       └── frontend-ci.yml
-├── Backend/
-├── Frontend/
-│   ├── src/
-│   │   ├── main.tsx
-│   │   ├── styles.css
-│   │   ├── data.ts
-│   │   ├── mock.ts
-│   │   ├── availability.ts
-│   │   ├── filters.ts
-│   │   ├── booking.ts
-│   │   ├── BookingContext.tsx
-│   │   ├── BookingForm.tsx
-│   │   ├── BookingConfirmation.tsx
-│   │   ├── MyBookings.tsx
-│   │   ├── auth.ts
-│   │   ├── AuthContext.tsx
-│   │   ├── Login.tsx
-│   │   ├── Register.tsx
-│   │   ├── PasswordField.tsx
-│   │   └── userJourney.test.ts
-│   ├── index.html
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── tsconfig.json
-│   ├── accessibility-checklist.md
-│   └── ai-use-log.md
-├── docs/
-│   ├── frontend-views.md
-│   ├── frontend-testing.md
-│   ├── accessibility-audit.md
-│   └── api-contract.md
-├── BackendDoc.md
-├── FrontendDoc.md
-├── CONTRIBUTING.md
-└── README.md
+Frontend/
+├── src/
+├── e2e/
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── vite.config.ts
+├── playwright.config.ts
+├── accessibility-checklist.md
+├── ai-use-log.md
+└── personal-evidence-index.md
 ```
 
-The structure above lists the principal frontend files and is not an exhaustive repository listing.
+### Main Application Modules
 
-### 6.1 Main Responsibilities
-
-| File | Responsibility |
+| Module | Responsibility |
 |---|---|
-| `main.tsx` | Application entry point, routing, navigation, and accommodation discovery views |
-| `styles.css` | Shared styling, responsive layouts, and accessibility-related styles |
-| `data.ts` | Accommodation data types and shared utility functions |
-| `mock.ts` | Demonstration accommodation data |
-| `availability.ts` | Occupied periods and accommodation availability checks |
-| `filters.ts` | Search criteria parsing, validation, and filtering |
-| `booking.ts` | Booking validation, price calculation, creation, and cancellation logic |
-| `BookingContext.tsx` | Shared in-memory booking state |
-| `BookingForm.tsx` | Booking form and reservation creation |
-| `BookingConfirmation.tsx` | Reservation confirmation and booking details |
-| `MyBookings.tsx` | Booking history, status filtering, and cancellation |
-| `auth.ts` | Demonstration registration, login, and credential validation |
-| `AuthContext.tsx` | Shared demonstration authentication state |
-| `Login.tsx` | Sign-in view |
-| `Register.tsx` | Account registration view |
-| `PasswordField.tsx` | Reusable password input and visibility control |
-| `userJourney.test.ts` | Combined frontend business logic integration tests |
+| main.tsx | Application entry point, routing and shared views |
+| AuthContext.tsx | Authentication state and user operations |
+| BookingContext.tsx | Booking state and API operations |
+| AccommodationContext.tsx | Accommodation catalog state |
+| useAvailableAccommodations.ts | Availability-based accommodation loading |
+| RequireAuth.tsx | Protected route handling |
+| BookingForm.tsx | Booking form and validation |
+| BookingConfirmation.tsx | Booking confirmation |
+| MyBookings.tsx | Personal booking management |
+| Login.tsx | User authentication |
+| Register.tsx | User registration |
+| api.ts | HTTP communication and API error handling |
+| serverBooking.ts | Server booking data mapping |
+| filters.ts | Search filter processing |
+| data.ts | Accommodation data utilities and formatting |
+| styles.css | Shared styling and responsive layouts |
 
-Additional automated test files cover individual frontend business logic modules.
+## 5. Application Architecture
 
-## 7. Application Views and Routes
+The frontend uses a component-based architecture with shared state managed through React Context.
 
-The application contains six core booking views and two supporting authentication views.
+```text
+Application Views
+       |
+React Components and Hooks
+       |
+Context Providers
+       |
+API Client
+       |
+FastAPI REST API
+       |
+PostgreSQL
+```
 
-| View | Route | Description |
-|---|---|---|
-| Home | `/` | Search for accommodations and browse featured destinations |
-| Search Results | `/accommodations` | Browse and filter available accommodations |
-| Accommodation Details | `/accommodations/:id` | View property information, images, amenities, and pricing |
-| Booking Form | `/accommodations/:id/book` | Enter guest information and confirm a reservation |
-| Booking Confirmation | `/booking-confirmation/:bookingId` | Review reservation details and booking reference |
-| My Bookings | `/my-bookings` | View, filter, and cancel session bookings |
-| Sign in | `/login` | Authenticate a demonstration account |
-| Create account | `/register` | Register a demonstration account |
+Responsibilities are separated between presentation, state management, data transformation and backend communication.
 
-Unknown routes are handled by a Not Found view.
+The frontend does not connect directly to PostgreSQL.
 
-Detailed view specifications are available in [Frontend Views](docs/frontend-views.md).
+Business rules that protect persistent data are enforced by the backend.
 
-## 8. Main User Journey
+## 6. Application Views
 
-The main booking journey consists of the following steps:
+The application includes the following views:
 
-1. Open the Home view.
-2. Enter a destination, travel dates, and guest count.
-3. Browse the Search Results view.
-4. Apply additional filters when necessary.
-5. Select an accommodation.
-6. Review accommodation details.
-7. Open the Booking Form.
-8. Enter synthetic guest information.
-9. Review the booking duration and total price.
-10. Confirm the reservation.
-11. Review the Booking Confirmation view.
-12. Open My Bookings.
-13. Review or cancel the reservation.
+| View | Purpose |
+|---|---|
+| Home | Accommodation search |
+| Search Results | Available accommodation listings |
+| Accommodation Details | Detailed accommodation information |
+| Booking Form | Booking information and confirmation |
+| Booking Confirmation | Created booking details |
+| My Bookings | Personal booking history and cancellation |
+| Sign In | User authentication |
+| Create Account | User registration |
+| Not Found | Invalid route handling |
 
-Users can also register a demonstration account, sign in, and sign out using the account navigation.
+Detailed view descriptions are available in [Frontend Views](docs/frontend-views.md).
 
-The current frontend does not require authentication to complete a demonstration booking.
+## 7. API Integration
 
-## 9. Search and Filtering
+The frontend communicates with the backend using HTTP requests and JSON data.
 
-The application supports filtering accommodations by:
+The API client is responsible for:
 
-- Destination or location.
+- Constructing API requests.
+- Sending request data.
+- Adding authentication headers.
+- Processing HTTP responses.
+- Handling unsuccessful responses.
+- Providing error information to application components.
+
+The Vite proxy forwards requests beginning with `/api` to the FastAPI backend.
+
+The API uses snake_case field names.
+
+Frontend data mapping converts backend responses into structures suitable for presentation.
+
+Runtime validation is implemented for selected response values. Complete runtime schema validation of all API responses is not implemented.
+
+See [API Contract](docs/api-contract.md).
+
+## 8. Authentication and Authorization
+
+Authentication is managed through AuthContext.
+
+The authentication process includes:
+
+1. User registration or login.
+2. Sending credentials to the backend.
+3. Receiving a JWT access token.
+4. Retrieving authenticated user information.
+5. Updating frontend authentication state.
+6. Adding the token to protected API requests.
+
+Protected API requests use:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+The JWT token is stored in application memory.
+
+The token is not persisted across browser reloads.
+
+After reloading the application, the user must sign in again.
+
+RequireAuth protects booking-related frontend routes.
+
+Frontend route protection improves the user experience but does not replace backend authorization.
+
+The backend remains responsible for validating authentication and ownership.
+
+## 9. Accommodation Search and Filtering
+
+Accommodation data is retrieved from the backend API.
+
+The search process supports:
+
+- Destination.
 - Check-in date.
 - Check-out date.
 - Number of guests.
-- Minimum nightly price.
-- Maximum nightly price.
-- Accommodation availability.
 
-Search criteria are represented using URL query parameters.
+Search parameters are represented in the URL to support navigation between search results, accommodation details and the booking form.
 
-The filtering logic validates date ranges, guest counts, and price boundaries.
+The backend filters accommodation availability using booking dates and guest capacity.
 
-Accommodation availability is calculated using sample occupied periods and confirmed session bookings.
+Frontend filtering and presentation utilities process the returned accommodation data.
 
-Cancelled bookings no longer block accommodation availability.
+Invalid search criteria are handled through validation feedback.
+
+The accommodation listing supports:
+
+- Loading state.
+- Empty results.
+- API error state.
+- Successful results.
 
 ## 10. Booking Management
 
-The booking functionality includes:
+### Booking Creation
 
-- Booking date validation.
-- Guest capacity validation.
-- Guest contact information validation.
-- Booking duration calculation.
-- Total price calculation.
-- Overlapping booking prevention.
-- Unique booking reference generation.
-- Booking confirmation.
-- Booking history.
-- Confirmed and cancelled booking statuses.
-- Booking cancellation.
-- Availability restoration after cancellation.
+The booking form allows authenticated users to select booking dates and the number of guests.
 
-Booking data is managed through React Context and stored temporarily in application memory.
+The frontend checks:
 
-Cancelled bookings remain visible in the booking history.
+- Required booking information.
+- Valid date ranges.
+- Guest capacity.
+- Accommodation availability.
+- Booking acknowledgement.
 
-No real payments or reservations are processed.
+The estimated total price is calculated from the accommodation price per night and the number of nights.
 
-## 11. Demonstration Authentication
+The backend performs authoritative validation before creating a booking.
 
-The frontend provides account registration, sign-in, and sign-out functionality.
+### Booking Confirmation
 
-Registration includes:
+After successful booking creation, the application displays booking confirmation information.
 
-- Full name.
-- Email address.
-- Password.
-- Password confirmation.
+The confirmation includes booking identification, accommodation information, dates, guests, booking status and estimated price.
 
-The application validates registration input and prevents duplicate demonstration email addresses.
+### Personal Bookings
 
-Password visibility controls allow users to show or hide password input.
+The My Bookings view retrieves bookings belonging to the authenticated user.
 
-Demonstration authentication state is managed through React Context.
+Users can:
 
-The current implementation is intended for frontend development and testing only.
+- View personal bookings.
+- Review booking information.
+- Filter bookings by status.
+- Cancel eligible bookings.
 
-It does not provide production authentication, server-side authorization, persistent user accounts, or user-specific booking ownership enforcement.
+Bookings are stored in PostgreSQL and remain available after browser reloads and subsequent authentication.
 
-Real backend authentication and JWT integration are planned for Issue #31.
+## 11. Application State and Data Flow
 
-## 12. Application State and Data
+Shared state is managed using React Context and hooks.
 
-The current frontend uses three main types of state:
+### Authentication State
 
-| State | Storage |
-|---|---|
-| Accommodation information | Local mock data |
-| Search and filter criteria | URL query parameters |
-| Bookings | React Context and application memory |
-| Demonstration accounts and authentication | React Context and application memory |
+AuthContext manages authenticated user information, the JWT token and authentication operations.
 
-Booking and authentication state is preserved during normal client-side navigation.
+### Accommodation State
 
-Reloading the application clears temporary booking and authentication data.
+AccommodationContext manages accommodation catalog data.
 
-No database or backend API connection is required at the current implementation stage.
+Availability-related requests are handled through the accommodation availability hook.
 
-## 13. Responsive Design and Accessibility
+### Booking State
 
-The frontend is designed for mobile, tablet, and desktop screen sizes.
+BookingContext manages booking retrieval, creation and cancellation.
 
-The responsive styling uses CSS media queries and flexible layouts.
+### Booking Data Flow
 
-Accessibility-related features include:
+```text
+User selects accommodation
+          |
+User completes booking form
+          |
+Frontend validates input
+          |
+BookingContext
+          |
+POST /api/bookings/
+          |
+Backend validation and persistence
+          |
+API response
+          |
+Frontend data mapping
+          |
+Booking confirmation
+```
 
-- Semantic HTML structure.
-- Meaningful page titles.
+The application provides loading and error feedback during asynchronous operations.
+
+The backend is the authoritative source of persistent accommodation and booking data.
+
+## 12. Responsive Design and Accessibility
+
+The frontend uses responsive CSS layouts and accessibility-oriented interface components.
+
+Implemented accessibility features include:
+
+- Semantic HTML.
+- Form labels.
 - Keyboard navigation.
 - Visible focus indicators.
-- Skip-to-content navigation.
-- Form labels and validation feedback.
-- Accessible control names.
-- Image text alternatives.
-- Status messages.
+- Skip navigation.
+- Descriptive accessible names.
+- Validation feedback.
+- Status announcements.
 - Reduced-motion support.
+- Responsive layouts.
 
-The accessibility target is selected WCAG 2.2 Level A and AA requirements.
+A historical accessibility audit was completed for Issue #27 on 2026-11-28.
 
-Detailed verification results and limitations are documented in:
+The audit evaluated selected WCAG 2.2 Level A and AA requirements.
 
-- [Accessibility Audit](docs/accessibility-audit.md)
-- [Accessibility Checklist](Frontend/accessibility-checklist.md)
+The historical audit does not independently establish accessibility compliance for the current integrated application.
 
-The project does not claim complete WCAG conformance certification.
+Current regression verification must be documented separately.
 
-## 14. Automated Testing
+See [Accessibility Audit](docs/accessibility-audit.md).
 
-The frontend uses the built-in Node.js Test Runner.
+## 13. Automated Testing and Continuous Integration
 
-Automated tests cover:
+Frontend automated tests cover selected application utilities, validation, API communication and data processing.
 
-- Accommodation data utilities.
-- Search and filtering logic.
-- Booking validation.
-- Booking duration and price calculation.
-- Accommodation availability.
-- Booking cancellation.
-- Demonstration authentication.
-- Main frontend business logic integration scenarios.
+From the Frontend directory:
 
-Run all automated tests:
-
-```bash
-npm test
-```
-
-Run only the main user journey tests:
-
-```bash
-node --experimental-strip-types --test src/userJourney.test.ts
-```
-
-Manual browser testing complements automated tests by verifying navigation, React views, form interactions, and shared application state.
-
-Detailed testing instructions and results are available in [Frontend Testing](docs/frontend-testing.md).
-
-## 15. TypeScript Validation
-
-Run TypeScript validation:
-
-```bash
+```powershell
 npm run lint
-```
-
-This command executes TypeScript compiler checks without generating JavaScript output.
-
-It does not run a separate ESLint configuration.
-
-TypeScript validation must complete successfully before changes are integrated into the main branch.
-
-## 16. Production Build
-
-Create a production build:
-
-```bash
+npm test
 npm run build
 ```
 
-The build command performs TypeScript validation and generates the production application using Vite.
+The lint script performs TypeScript validation rather than a separate ESLint analysis.
 
-Generated build files are stored in:
+The previously documented frontend test result is 127 passed tests.
 
-```text
-Frontend/dist/
+The integrated application also includes 14 documented Playwright E2E tests.
+
+The E2E tests cover the main booking journey and selected validation, authorization and error scenarios.
+
+GitHub Actions provides automated frontend and E2E verification.
+
+Current results must be recorded for the evaluated revision.
+
+See:
+
+- [Frontend Testing](docs/frontend-testing.md)
+- [End-to-End Testing](docs/e2e-testing.md)
+
+## 14. Production Build
+
+From the Frontend directory:
+
+```powershell
+npm run build
 ```
 
-To preview the production build locally, stop any development server using port 8080 and run:
+The build process performs TypeScript validation and generates optimized frontend assets in the `dist` directory.
 
-```bash
-npx vite preview --host 127.0.0.1 --port 8080
+To preview the production build locally:
+
+```powershell
+npx vite preview
 ```
 
-Open:
+The backend must remain available for API-dependent application functionality.
 
-http://127.0.0.1:8080/
+Production build size and browser performance measurements are separate forms of evidence.
 
-The preview server is intended for local verification and is not a production deployment solution.
+Current Lighthouse performance results must be recorded after actual measurement.
 
-## 17. Continuous Integration
+## 15. Security and Privacy
 
-Frontend continuous integration is configured using GitHub Actions.
+The frontend uses JWT-based authentication and protected routes.
 
-Workflow file:
+Sensitive configuration is managed by the backend environment.
 
-```text
-.github/workflows/frontend-ci.yml
-```
+The frontend does not store backend database credentials or private signing keys.
 
-The workflow uses an Ubuntu runner and Node.js 24.
+The application is intended for synthetic demonstration data.
 
-The following commands are executed from the `Frontend` directory:
+No real payment information is processed.
 
-```bash
+Dependency security findings must be reviewed separately using appropriate audit tools.
+
+## 16. Known Limitations
+
+- Authentication is not persisted across page reloads.
+- Runtime validation of API responses is partial.
+- Historical booking prices are not stored separately.
+- No map-based search.
+- No user review system.
+- No real payment processing.
+- No separate commercial production deployment.
+- No independent ESLint configuration.
+- E2E browser coverage currently focuses on Chromium.
+- Current accessibility and performance regression results require final verification.
+- Visual interface improvements remain tracked in Issue #34.
+
+## 17. Troubleshooting
+
+### Frontend Does Not Start
+
+Verify the Node.js version and install dependencies:
+
+```powershell
+node --version
 npm ci
-npm run lint
-npm test
-npm run build
+npm start
 ```
 
-The workflow runs automatically on relevant push events and pull requests targeting the main branch.
+### Port 5173 Is Already in Use
 
-Manual workflow execution is also supported.
+Check the running processes:
 
-The frontend workflow runs independently of backend services.
+```powershell
+Get-NetTCPConnection -LocalPort 5173 -State Listen
+```
 
-CI results are available in the GitHub Actions tab and pull request checks.
+Stop the existing development server if it is no longer required.
 
-## 18. Troubleshooting
+### API Requests Fail
 
-| Problem | Recommended solution |
-|---|---|
-| Node.js or npm is not recognized | Install Node.js and restart the terminal |
-| Dependency installation fails | Verify Node.js version and package-lock.json consistency |
-| Port 8080 is already in use | Stop the existing server or use an alternative available port |
-| TypeScript validation fails | Run `npm run lint` and review the reported errors |
-| Automated tests fail | Run `npm test` and inspect the failed test output |
-| Production build fails | Run `npm run build` and review the build output |
-| Bookings disappear after reload | Expected behavior for temporary in-memory state |
-| Demonstration accounts disappear after reload | Expected behavior for temporary authentication state |
-| External accommodation images are unavailable | Check the network connection; image fallback content may be displayed |
-| GitHub Actions reports module import errors | Verify file names, import paths, and letter casing |
+Verify that:
 
-## 19. Current Limitations
+- PostgreSQL is running.
+- Backend environment variables are configured.
+- Database migrations have been applied.
+- FastAPI is running on port 8000.
+- The Vite proxy configuration is correct.
 
-The current frontend is a standalone demonstration application.
+Check:
 
-The following limitations apply:
+http://127.0.0.1:8000/health/db
 
-- Accommodation information is provided by local mock data.
-- Booking information is not stored in a database.
-- Demonstration accounts are not persistent.
-- Production authentication and JWT integration are not implemented in the frontend.
-- User-specific booking ownership is not enforced by the frontend prototype.
-- No real payment processing is available.
-- No real personal information should be used.
-- Automated business logic tests do not replace full browser end-to-end testing.
-- The accessibility review does not constitute complete WCAG certification.
+### No Accommodation Is Displayed
 
-Backend API integration is planned for Issue #31.
+Verify that the database contains active accommodation records.
 
-Full end-to-end verification is planned for Issue #32.
+Review the selected search criteria and availability.
 
-Final project review and documentation updates are planned for Issue #33.
+### Authentication Is Lost After Reload
 
-## 20. Related Documentation
+This is expected because the JWT token is stored in application memory.
 
-- [Project README](README.md)
+Sign in again to retrieve persistent personal bookings.
+
+## 18. Related Documentation
+
+- [README.md](README.md)
 - [Backend Documentation](BackendDoc.md)
-- [Frontend Views and Architecture](docs/frontend-views.md)
-- [Frontend Testing and CI](docs/frontend-testing.md)
-- [Accessibility Audit](docs/accessibility-audit.md)
-- [Accessibility Checklist](Frontend/accessibility-checklist.md)
 - [API Contract](docs/api-contract.md)
-- [Contributing and Git Workflow](CONTRIBUTING.md)
-- [AI Use Log](Frontend/ai-use-log.md)
-
-## 21. Documentation Status
-
-This document describes the standalone StayBooking frontend after the implementation of Issues #22–29 and is prepared as part of Issue #30.
-
-The documentation will be updated when backend API integration and full end-to-end verification are completed.
-
-Related issue: #30.
+- [Frontend Views](docs/frontend-views.md)
+- [Frontend Testing](docs/frontend-testing.md)
+- [End-to-End Testing](docs/e2e-testing.md)
+- [Accessibility Audit](docs/accessibility-audit.md)
+- [Course Requirements](docs/course-requirements.md)
+- [Contributing](CONTRIBUTING.md)
