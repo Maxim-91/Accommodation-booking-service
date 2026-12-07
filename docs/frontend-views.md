@@ -1,323 +1,252 @@
-# StayBooking — Frontend Views
+# StayBooking — Frontend Views and User Journeys
 
-## 1. Overview
+## 1. Purpose
 
-This document describes the application views of the integrated StayBooking frontend.
+The StayBooking frontend provides a responsive interface for searching accommodations, inspecting property details, authenticating users and managing persistent bookings.
 
-The frontend uses React, TypeScript, React Router and shared application state.
+The application is integrated with the FastAPI backend and PostgreSQL database.
 
-Accommodation and booking data are retrieved from the FastAPI backend and stored in PostgreSQL.
+## 2. Implementation history
 
-## 2. Main User Journey
+| Issue | Implementation |
+|---|---|
+| #22 | Frontend foundation and core views |
+| #23 | Search and filtering |
+| #24 | Booking flow and state management |
+| #25 | Booking management and cancellation |
+| #26 | Registration and authentication views |
+| #27 | Responsive layout and accessibility |
+| #28 | Frontend automated testing |
+| #29 | Frontend continuous integration |
+| #30 | Frontend documentation |
+| #31 | Frontend-backend integration |
+| #32 | Integrated end-to-end testing |
+| #33 | Course requirement and documentation review |
+| #34 | Visual interface improvements |
 
-```text
-Home
-  |
-Search Results
-  |
-Accommodation Details
-  |
-Authentication, if required
-  |
-Booking Form
-  |
-Booking Confirmation
-  |
-My Bookings
-```
+The initial standalone frontend used demonstration data. Issues #31 and #32 established the integrated application and its automated end-to-end verification.
 
-The application preserves relevant search information when navigating through the booking journey.
+## 3. Application views
 
-## 3. Home
+| View | Route | Access |
+|---|---|---|
+| Home | `/` | Public |
+| Search results | `/accommodations` | Public |
+| Accommodation details | `/accommodations/:id` | Public |
+| Booking form | `/accommodations/:id/book` | Authenticated |
+| Booking confirmation | `/booking-confirmation/:bookingId` | Authenticated |
+| My bookings | `/my-bookings` | Authenticated |
+| Sign in | `/login` | Public |
+| Create account | `/register` | Public |
+| Not Found | Unknown route | Public |
 
-### Purpose
+## 4. Home and search
 
-Provide the starting point for accommodation search.
+The home view introduces the accommodation search service.
 
-### Main Elements
+Search controls include:
 
-- Shared navigation.
-- Destination input.
+- Destination.
 - Check-in date.
 - Check-out date.
-- Guest selection.
-- Search button.
-- Accommodation-related content.
+- Guest count.
 
-### Behavior
+The search form validates input and navigates to the accommodation results view.
 
-The search form validates the selected criteria.
+Search criteria are represented in URL parameters.
 
-Valid search criteria are transferred to the search results view using URL parameters.
+Destination information is retrieved from the accommodation catalogue.
 
-Invalid criteria produce validation feedback.
+## 5. Search results
 
-## 4. Search Results
+The results view presents accommodations that match the search criteria.
 
-### Purpose
+Backend availability and capacity filtering is combined with frontend presentation filtering.
 
-Display accommodation options matching the search criteria.
+Accommodation cards provide property information, nightly price and navigation to the details view.
 
-### Main Elements
-
-- Search information.
-- Accommodation listings.
-- Accommodation titles.
-- Location information.
-- Nightly prices.
-- Accommodation details links.
-- Available filtering controls.
-
-### Behavior
-
-Accommodation availability is retrieved from the backend.
-
-The frontend applies supported destination and presentation filters.
-
-The view handles:
+Supported interface states:
 
 - Loading.
-- Successful results.
-- Empty results.
-- API errors.
+- No properties found.
+- API or network error.
+- Successful search results.
 
-Users can select an accommodation and navigate to its details.
+Retry functionality is provided for supported loading failures.
 
-## 5. Accommodation Details
+## 6. Accommodation details
 
-### Purpose
+The details view presents the selected accommodation's title, location, description, capacity, amenities and nightly price.
 
-Provide information required to evaluate an accommodation before booking.
+The user can return to the search results while retaining the search context.
 
-### Main Elements
+The Book now action navigates to the protected booking form.
 
-- Accommodation title.
-- Description.
-- Location.
+Unknown accommodation identifiers are handled through an appropriate error or not-found state.
+
+## 7. Booking form
+
+The booking form allows authenticated users to select booking dates and guest count.
+
+The booking summary displays:
+
+- Accommodation information.
 - Nightly price.
-- Guest capacity.
-- Amenities.
-- Booking action.
-- Navigation back to search results.
-
-### Behavior
-
-The view uses accommodation information retrieved from the backend.
-
-Relevant search parameters are preserved when continuing to the booking form.
-
-Missing or unavailable accommodation information is handled by the application.
-
-## 6. Booking Form
-
-### Purpose
-
-Allow authenticated users to review and submit booking information.
-
-### Main Elements
-
-- Accommodation information.
-- Check-in date.
-- Check-out date.
-- Guest count.
-- Booking summary.
 - Number of nights.
-- Estimated total price.
-- Booking acknowledgement.
-- Confirmation button.
-
-### Behavior
-
-The frontend validates dates, guest capacity and required booking information.
-
-Availability is checked before submission.
-
-The confirmation action is disabled when required conditions are not satisfied.
-
-The backend performs authoritative validation and creates the booking.
-
-API errors are presented to the user.
-
-Successful creation leads to the booking confirmation view.
-
-## 7. Booking Confirmation
-
-### Purpose
-
-Display the result of a successfully created booking.
-
-### Main Elements
-
-- Booking reference.
-- Booking status.
-- Accommodation information.
-- Booking dates.
 - Guest count.
-- User information.
-- Estimated total price.
-- Navigation to My Bookings.
-- Navigation to Home.
+- Estimated total.
 
-### Behavior
+The user must acknowledge the booking information before submitting the request.
 
-Booking information is retrieved from the application's booking data.
+Submission is prevented when the form is invalid, availability has not been established or a booking request is already in progress.
 
-The view handles loading, missing booking information and retrieval errors.
+The backend performs authoritative validation and persists successful bookings.
 
-The confirmation view is protected by authentication.
+## 8. Booking confirmation
 
-## 8. My Bookings
+The confirmation view presents the booking reference, booking status and relevant booking information.
 
-### Purpose
+It provides navigation to booking history and the home view.
 
-Allow authenticated users to manage their personal bookings.
+Loading, error and unavailable booking states are handled.
 
-### Main Elements
+The displayed estimated total uses current accommodation pricing.
 
-- Booking statistics.
-- Booking status filters.
-- Booking cards.
-- Booking details.
-- Cancellation controls.
-- Booking status messages.
+## 9. My bookings
 
-### Behavior
+The booking history view retrieves bookings belonging to the authenticated user.
 
-Bookings are retrieved from the backend for the authenticated user.
+It displays booking status, dates, guest count and estimated totals.
 
-Users can filter bookings by supported status values.
+Bookings can be filtered by status.
 
-Eligible bookings can be cancelled after confirmation.
+Users can open booking details and cancel eligible bookings.
 
-Cancellation updates the booking state.
+Cancellation requires confirmation and updates the booking status through the backend API.
 
-Bookings remain stored in PostgreSQL after browser reloads.
+Cancelled bookings remain visible in booking history.
 
-The user must sign in again after reloading the application because authentication state is stored in memory.
+## 10. Sign in
 
-## 9. Sign In
+The sign-in view accepts an email address and password.
 
-### Purpose
+Authentication is performed by the backend.
 
-Authenticate an existing user.
+Successful authentication establishes the frontend authentication state and supports returning to the requested protected view.
 
-### Main Elements
+Invalid credentials produce an error message.
 
-- Email address input.
-- Password input.
-- Password visibility control.
-- Sign-in button.
-- Registration navigation.
-- Validation and error messages.
+## 11. Create account
 
-### Behavior
-
-Credentials are submitted to the backend authentication API.
-
-Successful authentication updates AuthContext.
-
-The application supports returning the user to an appropriate protected route after authentication.
-
-Invalid credentials produce error feedback.
-
-## 10. Create Account
-
-### Purpose
-
-Register a new user.
-
-### Main Elements
+The registration view accepts:
 
 - Full name.
 - Email address.
 - Password.
 - Password confirmation.
-- Registration button.
-- Navigation to sign in.
-- Validation feedback.
 
-### Behavior
+The frontend validates the form before submitting the registration request.
 
-Registration information is validated and submitted to the backend.
+The backend validates the request and stores the user with a hashed password.
 
-Passwords are hashed by the backend.
+Authentication state is established through the implemented registration and login flow.
 
-Successful registration updates the authentication flow.
+## 12. Shared interface elements
 
-Registration errors are presented to the user.
+The application includes shared navigation, search controls, form elements, status messages, accommodation cards and booking information.
 
-## 11. Not Found
+The navigation reflects the current authentication state.
 
-### Purpose
+Semantic elements, accessible labels, visible focus and route-related focus management support keyboard and assistive technology use.
 
-Handle invalid frontend routes.
+## 13. Primary user journey
 
-### Main Elements
+```text
+Home
+  |
+Search results
+  |
+Accommodation details
+  |
+Authentication
+  |
+Booking form
+  |
+Booking confirmation
+  |
+My bookings
+  |
+Cancellation
+```
 
-- Not-found message.
-- Navigation back to the application.
+The integrated user journey is verified by Playwright against the real backend and an isolated PostgreSQL database.
 
-### Behavior
+## 14. Exception flows
 
-The user can return to an available application view.
+The application handles:
 
-## 12. Shared Navigation
+- Invalid search dates.
+- Insufficient accommodation capacity.
+- Unavailable accommodations.
+- Overlapping bookings.
+- Incorrect authentication credentials.
+- Unauthorized booking requests.
+- Booking ownership violations.
+- Repeated cancellation.
+- API failures.
+- Network failures.
+- Unknown accommodation identifiers.
 
-The application provides shared navigation between its main views.
+The recorded E2E suite includes 14 passing scenarios.
 
-Navigation reflects the current authentication state.
+## 15. Prototype evaluation
 
-Authenticated users can access personal booking functionality and sign out.
+The P2 report dated 2026-12-02 compared two concepts:
 
-Unauthenticated users can access registration and sign-in functionality.
+- Concept A: list-based accommodation search.
+- Concept C: map-based accommodation search.
 
-## 13. Application States
+The report records three participants.
 
-| State | Purpose |
-|---|---|
-| Loading | Communicate ongoing asynchronous operations |
-| Empty | Explain that no matching data is available |
-| Error | Present failed operations or unavailable data |
-| Success | Confirm successful retrieval or completion |
+Concept A achieved 14 independently completed tasks out of 15, with one task completed after assistance.
 
-Validation feedback is provided when user input does not satisfy application requirements.
+Concept C achieved 11 independently completed tasks out of 12, with one task completed after assistance.
 
-## 14. Responsive Layout
+Registration and authentication were tested only in Concept A.
 
-The frontend uses responsive CSS layouts to support different screen sizes.
+The reported observations identified opportunities to improve accommodation images, descriptions, location presentation and booking acknowledgement clarity.
 
-The historical responsive layout audit covered viewport widths from 320 to 1920 pixels.
+Concept A was selected because it supports the integrated application architecture and educational project scope.
 
-Current layout verification must be repeated after relevant visual or functional changes.
+Map-based search and reviews remain outside the current implementation.
 
-## 15. Accessibility
+Visual improvements are tracked in Issue #34.
 
-Accessibility-oriented features include:
+## 16. Responsive design and accessibility
 
-- Semantic HTML.
-- Form labels.
-- Keyboard navigation.
-- Visible focus indicators.
-- Descriptive accessible names.
-- Status announcements.
-- Error feedback.
-- Reduced-motion support.
+The accessibility audit on 2026-11-28 covered viewport widths from 320 to 1920 pixels, nine application views, keyboard navigation, screen-reader use and browser zoom.
+
+The integrated E2E suite additionally includes mobile search and accommodation details navigation.
+
+The historical accessibility audit does not independently establish full accessibility compliance for the integrated application.
 
 See [Accessibility Audit](accessibility-audit.md).
 
-## 16. Implementation Status
+## 17. Known limitations
 
-The frontend is integrated with the FastAPI backend and PostgreSQL database.
+- Accommodation images and visual presentation require improvement.
+- No map-based search or user reviews.
+- No payment processing.
+- Authentication is held in memory.
+- Historical booking prices are not stored.
+- Automated browser coverage targets Chromium.
+- Complete runtime validation of API responses is not implemented.
 
-Accommodation search, user registration, authentication, booking creation, booking confirmation, booking history and cancellation are implemented.
-
-The main booking journey and selected error scenarios are covered by automated Playwright E2E tests.
-
-Remaining visual improvements are tracked in Issue #34.
-
-## 17. Related Documentation
+## 18. Related documentation
 
 - [Frontend Documentation](../FrontendDoc.md)
 - [API Contract](api-contract.md)
 - [Frontend Testing](frontend-testing.md)
 - [End-to-End Testing](e2e-testing.md)
+- [Accessibility Audit](accessibility-audit.md)
+- [Release Readiness](release-readiness.md)
