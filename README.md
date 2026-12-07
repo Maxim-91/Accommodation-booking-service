@@ -413,13 +413,15 @@ The rollback procedure is a documented recovery plan and must not be described a
 
 ## Development Status
 
-The frontend and backend are integrated.
+The frontend, backend and PostgreSQL database are integrated.
 
-The main accommodation booking journey is implemented, including persistent booking storage and authenticated booking management.
+The application supports accommodation search, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
 
-Issue #33 focuses on finalizing documentation and reviewing course requirements.
+The documented full-stack verification on 2026-11-30 recorded 219 passing automated tests.
 
-Remaining visual improvements are tracked separately in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
+The project includes automated CI workflows and technical documentation covering installation, architecture, API integration, database migrations, testing and accessibility.
+
+The remaining planned development task is visual interface improvement in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
 
 ---
 
