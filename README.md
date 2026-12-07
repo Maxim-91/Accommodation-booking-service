@@ -15,58 +15,6 @@ Each course focuses on a different part of the same application and adds its own
 
 ---
 
-## Local setup (Windows PowerShell)
-
-Requirements: Git, Python 3.13, Node.js 24 or later, npm and Docker Desktop.
-
-From the repository root, copy `.env.example` to `.env` if it does not exist. Configure the PostgreSQL password, `DATABASE_URL` and JWT settings. Use a random secret of at least 64 bytes for HS512. Never commit local environment files.
-
-```powershell
-docker compose up -d db
-cd Backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
-```
-
-In a second terminal, from the repository root:
-
-```powershell
-cd Frontend
-npm ci
-npm start
-```
-
-| Service | URL |
-|---|---|
-| Frontend | http://127.0.0.1:5173/ |
-| Backend API documentation | http://127.0.0.1:8000/docs |
-| Database health | http://127.0.0.1:8000/health/db |
-
-Vite proxies `/api` requests to FastAPI. The application requires backend accommodation records; use synthetic data only. See the backend documentation for API usage.
-
-## Testing
-
-From `Frontend`:
-
-```powershell
-npm run lint
-npm test
-npm run build
-```
-
-For E2E testing, configure `.env.test` and the dedicated `accommodation_e2e_test` database as described in [End-to-End Testing](docs/e2e-testing.md). Stop the development servers, keep PostgreSQL running, then execute from `Frontend`:
-
-```powershell
-npx playwright install chromium
-npm run test:e2e
-```
-
-Playwright starts and stops both application servers automatically.
-
-Recorded local results (2026-11-30): 127 frontend tests, 37 backend unit tests, 31 API tests, 10 PostgreSQL integration tests and 14 Playwright tests passed (219 total). TypeScript validation and production build passed. See the testing documents for details and verification status.
-
 ## Documentation
 
 - [Frontend setup, architecture and usage](FrontendDoc.md)
@@ -77,6 +25,179 @@ Recorded local results (2026-11-30): 127 frontend tests, 37 backend unit tests, 
 - [End-to-end testing](docs/e2e-testing.md)
 - [Responsive layout and accessibility audit](docs/accessibility-audit.md)
 - [API contract](docs/api-contract.md)
+
+---
+
+## Fast local setup (Windows PowerShell)
+
+### Step 1 — Prerequisites
+
+Make sure the following software is installed:
+
+- Git
+- Python 3.13
+- Node.js 24+
+- Docker Desktop with Docker Compose
+
+Start Docker Desktop before proceeding.
+
+### Step 2 — Clone the repository
+
+Open PowerShell and run:
+
+```powershell
+git clone https://github.com/Maxim-91/Accommodation-booking-service.git
+cd Accommodation-booking-service
+```
+
+### Step 3 — Configure environment variables
+
+From the repository root, create the local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Generate a JWT signing key:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(64))"
+```
+
+Open `.env` and configure the required variables:
+
+```dotenv
+POSTGRES_PASSWORD=your_local_password
+DATABASE_URL=postgresql+psycopg://accommodation_user:your_local_password@127.0.0.1:5432/accommodation_db
+TOKEN_KEY=your_generated_key
+TOKEN_ALGORITHM=HS512
+```
+
+Replace the placeholder values with your local password and generated JWT key.
+
+The PostgreSQL password must match the password in `DATABASE_URL`.
+
+If `.env` already exists, preserve the existing configuration.
+
+### Step 4 — Start PostgreSQL
+
+From the repository root:
+
+```powershell
+docker compose up -d db
+docker compose ps
+```
+
+Wait until PostgreSQL is running and healthy.
+
+### Step 5 — Set up and start the Backend (Terminal 1)
+
+From the repository root:
+
+```powershell
+cd Backend
+
+python -m venv .venv
+
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+Keep this terminal running.
+
+### Step 6 — Set up and start the Frontend (Terminal 2)
+
+Open a new PowerShell terminal in the repository root:
+
+```powershell
+cd Frontend
+
+npm ci
+
+npm start
+```
+
+Keep this terminal running.
+
+### Step 7 — Open the application
+
+| Service | URL |
+|---|---|
+| Frontend | http://127.0.0.1:5173 |
+| Backend API | http://127.0.0.1:8000 |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+| OpenAPI specification | http://127.0.0.1:8000/openapi.json |
+| Backend health check | http://127.0.0.1:8000/health |
+| Database health check | http://127.0.0.1:8000/health/db |
+
+The frontend communicates with the backend through the Vite API proxy.
+
+### Step 8 — Prepare Demonstration Data
+
+A newly initialized database may not contain accommodation records.
+
+To test the complete booking journey:
+
+1. Open Swagger UI.
+2. Register a demonstration accommodation owner.
+3. Authenticate the owner.
+4. Create accommodation records using `POST /api/accommodations/`.
+5. Open the frontend.
+6. Register a separate demonstration traveller.
+7. Search for accommodation and create a booking.
+
+Use synthetic data only.
+
+---
+
+## Subsequent Startup
+
+### Terminal 1 — PostgreSQL and Backend
+
+From the repository root:
+
+```powershell
+docker compose up -d db
+
+cd Backend
+
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+### Terminal 2 — Frontend
+
+From the repository root:
+
+```powershell
+cd Frontend
+
+npm start
+```
+
+### Stop the Application
+
+Press `Ctrl+C` in both terminals.
+
+From the repository root:
+
+```powershell
+docker compose stop db
+```
+
+PostgreSQL data is preserved in the persistent Docker volume.
+
+
+### Additional documentation
+
+Detailed frontend and backend documentation, architecture descriptions, API specifications, testing instructions and troubleshooting guides are available in the [docs/](docs/) directory.
 
 ---
 
@@ -169,24 +290,143 @@ The project will be considered successful when:
 
 ---
 
-### End-to-end testing
+## Testing and Continuous Integration
 
-StayBooking uses Playwright to verify the complete accommodation booking journey across the frontend, backend and PostgreSQL database.
+The project includes:
 
-End-to-end tests require a dedicated PostgreSQL database named `accommodation_e2e_test`.
+- Frontend automated tests.
+- TypeScript validation.
+- Backend unit tests.
+- Backend API tests.
+- PostgreSQL integration tests.
+- Playwright end-to-end tests.
+- GitHub Actions workflows.
 
-Configure the test environment using `.env.test.example` as a template for `.env.test`.
+The previously documented test results from 2026-11-30 are:
 
-From the Frontend directory:
+| Test suite | Passed |
+|---|---:|
+| Frontend tests | 127 |
+| Backend unit tests | 37 |
+| Backend API tests | 31 |
+| PostgreSQL integration tests | 10 |
+| Playwright E2E tests | 14 |
+| Total | 219 |
 
-```bash
-npm ci
-npx playwright install chromium
+These are historical documented results. Current results must be verified for the final project revision.
+
+### Frontend Checks
+
+From the `Frontend` directory:
+
+```powershell
+npm run lint
+npm test
+npm run build
+```
+
+The lint script performs TypeScript validation.
+
+### End-to-End Tests
+
+From the `Frontend` directory:
+
+```powershell
 npm run test:e2e
 ```
 
-The frontend and backend servers are started automatically by Playwright.
+Before running E2E tests, stop manually started frontend and backend servers and configure the dedicated test database.
 
-See [End-to-End Testing](docs/e2e-testing.md) for environment configuration, test scenarios and execution instructions.
+See the detailed testing documentation for prerequisites and database configuration.
+
+### Continuous Integration
+
+The repository includes separate workflows for:
+
+- Frontend CI.
+- Backend CI.
+- End-to-End CI.
+
+Workflow results are available in [GitHub Actions](https://github.com/Maxim-91/Accommodation-booking-service/actions).
 
 ---
+
+## Security and Privacy
+
+The project is intended for educational use with synthetic data.
+
+Implemented security measures include:
+
+- Password hashing.
+- JWT authentication.
+- Backend authorization.
+- Ownership checks.
+- Input validation.
+- Environment-based configuration.
+- Separate development and testing databases.
+
+JWT tokens are stored in frontend application memory.
+
+Reloading the page requires the user to authenticate again. Accommodation and booking data remain stored in PostgreSQL.
+
+Dependency security checks must be evaluated separately. The implemented security measures do not constitute a complete production security assessment.
+
+---
+
+## Known Limitations
+
+- No real payment processing.
+- No real email notifications.
+- No map-based accommodation search.
+- No user review system.
+- No commercial production infrastructure.
+- JWT authentication is not persisted across page reloads.
+- API response runtime validation is partial.
+- Backend dependency versions are not fully locked.
+- Historical booking prices are not stored separately.
+- Concurrent booking requests require additional verification.
+- Playwright E2E testing currently focuses on Chromium.
+- Final accessibility and performance verification must be recorded for the evaluated project revision.
+- Remaining visual improvements are tracked in Issue #34.
+
+---
+
+## Release and Handover
+
+A release candidate must be identified by its Git commit SHA.
+
+Before accepting a release candidate:
+
+1. Verify the required automated tests.
+2. Review the corresponding GitHub Actions results.
+3. Verify the main booking journey.
+4. Review accessibility and performance evidence.
+5. Evaluate dependency security findings.
+6. Confirm documentation accuracy.
+7. Record known limitations and the release decision.
+
+For rollback, identify a previously verified commit, review database migration compatibility, preserve required database data, restore the selected source revision, reinstall dependencies and repeat the required verification.
+
+The rollback procedure is a documented recovery plan and must not be described as successfully tested without actual verification.
+
+---
+
+## Development Status
+
+The frontend, backend and PostgreSQL database are integrated.
+
+The application supports accommodation search, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
+
+The documented full-stack verification on 2026-11-30 recorded 219 passing automated tests.
+
+The project includes automated CI workflows and technical documentation covering installation, architecture, API integration, database migrations, testing and accessibility.
+
+The remaining planned development task is visual interface improvement in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
+
+---
+
+## Author
+
+© Maksym Kotlubaiev
+
+Personal educational project.

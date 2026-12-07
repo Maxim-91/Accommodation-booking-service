@@ -1,603 +1,465 @@
-# Backend Documentation
+# StayBooking — Backend Documentation
 
-## Accommodation Booking Service
+## 1. Overview
 
-This document describes how to install, configure, run, and test the backend of the Accommodation Booking Service project.
+The StayBooking backend provides a REST API for accommodation management, user authentication and booking management.
 
-It is intended for developers who want to set up the project locally and understand the main backend development workflow.
+The backend is implemented using Python, FastAPI, SQLAlchemy and PostgreSQL.
 
-## 1. Requirements
+It is responsible for persistent data storage, authentication, authorization, input validation and business rules.
 
-Before starting, make sure the following software is installed:
+The backend supports the integrated React and TypeScript frontend.
 
-- Python — use the version specified in the project's CI configuration.
-- PostgreSQL.
-- Git.
-- A code editor or IDE, such as Visual Studio Code or PyCharm.
-
-The following tools are optional but useful:
-
-- pgAdmin 4 — for managing PostgreSQL databases.
-- Docker Desktop — for running services in containers.
-- GitHub Desktop — for managing branches and commits.
-
-## 2. Installation
-
-### Step 1. Clone the repository
-
-Open PowerShell and run:
-
-```powershell
-git clone https://github.com/Maxim-91/Accommodation-booking-service.git
-```
-
-Navigate to the project directory:
-
-```powershell
-cd Accommodation-booking-service
-```
-
-### Step 2. Open the Backend directory
-
-```powershell
-cd Backend
-```
-
-Run the following commands from this directory unless stated otherwise.
-
-### Step 3. Create a virtual environment
-
-```powershell
-python -m venv .venv
-```
-
-### Step 4. Activate the virtual environment
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks script execution, run:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-Then activate the virtual environment again.
-
-### Step 5. Install dependencies
-
-Install the main project dependencies:
-
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-If the repository contains `requirements-dev.txt`, install development dependencies as well:
-
-```powershell
-python -m pip install -r requirements-dev.txt
-```
-
-The virtual environment keeps the project's Python packages separate from other Python installations.
-
-## 3. Environment Configuration
-
-The backend uses environment variables to configure database connections and application security.
-
-### 3.1. Required environment variables
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string used by the application and database migrations |
-| `TEST_DATABASE_URL` | PostgreSQL connection string used by integration tests |
-| `TOKEN_KEY` | Secret key used for token-related security |
-
-A PostgreSQL connection string has the following format:
-
-```text
-postgresql+psycopg2://username:password@127.0.0.1:5432/database_name
-```
-
-Replace the example values with your local PostgreSQL credentials and database name.
-
-### 3.2. Configure environment variables in PowerShell
-
-For local development, configure the variables in your PowerShell session:
-
-```powershell
-$env:DATABASE_URL = "postgresql+psycopg2://accommodation_user:YOUR_PASSWORD@127.0.0.1:5432/accommodation_db"
-
-$env:TEST_DATABASE_URL = "postgresql+psycopg2://accommodation_user:YOUR_PASSWORD@127.0.0.1:5432/accommodation_db_test"
-
-$env:TOKEN_KEY = "your-local-secret-key"
-```
-
-Replace `YOUR_PASSWORD` and the secret key with your own values.
-
-These variables remain available only in the current terminal session. If you open another PowerShell window, configure them again.
-
-**Important:** The integration test helper reads `TEST_DATABASE_URL`. The `.env.test` file is not automatically loaded by Python's `unittest` runner, so set this variable before running integration tests.
-
-### 3.3. Environment file security
-
-You may use local `.env` and `.env.test` files for configuration if the application or test setup loads them.
-
-Never commit files containing real passwords, database credentials, or secret keys.
-
-An `.env.example` file may be included in the repository to show the required variable names without exposing real credentials.
-
-## 4. PostgreSQL Database Setup
-
-The backend uses PostgreSQL for persistent application data.
-
-You need a running PostgreSQL server and two separate databases.
-
-### Step 1. Create the development database
-
-Create a database named:
-
-```text
-accommodation_db
-```
-
-This database is used for local application development.
-
-### Step 2. Create the test database
-
-Create another database named:
-
-```text
-accommodation_db_test
-```
-
-This database is used by integration tests.
-
-You can create both databases using pgAdmin 4 or another PostgreSQL client.
-
-### Step 3. Configure database connections
-
-Set `DATABASE_URL` to the development database and `TEST_DATABASE_URL` to the test database.
-
-**Important:**
-
-- Do not run integration tests against the development or production database.
-- The test database must be separate.
-- The integration test helper checks that the test database name ends with `_test`.
-- Database tables should be created and updated using Alembic migrations, not manually.
-
-## 5. Database Migrations
-
-The project uses SQLAlchemy for database interaction and Alembic for database schema migrations.
-
-Run Alembic commands from the `Backend` directory with `DATABASE_URL` configured.
-
-### 5.1. Check the current migration
-
-```powershell
-alembic current
-```
-
-Displays the migration revision currently applied to the database.
-
-### 5.2. View migration history
-
-```powershell
-alembic history
-```
-
-Displays the available migration history.
-
-### 5.3. Apply all migrations
-
-```powershell
-alembic upgrade head
-```
-
-Applies all available migrations up to the latest revision.
-
-Run this command when setting up a new database or updating an existing database.
-
-### 5.4. Create a new migration
-
-After changing SQLAlchemy models, generate a migration:
-
-```powershell
-alembic revision --autogenerate -m "describe your change"
-```
-
-For example:
-
-```powershell
-alembic revision --autogenerate -m "add accommodation fields"
-```
-
-Alembic compares the model metadata with the current database schema and generates a migration file in the migration versions directory.
-
-**Always review the generated migration before applying it.** Autogeneration may not correctly detect every change. For example, renaming a column may be interpreted as dropping the old column and creating a new one, which can result in data loss.
-
-### 5.5. Apply the new migration
-
-```powershell
-alembic upgrade head
-```
-
-### 5.6. Roll back the latest migration
-
-```powershell
-alembic downgrade -1
-```
-
-This reverts the latest migration.
-
-After checking the rollback, apply the latest migration again:
-
-```powershell
-alembic upgrade head
-```
-
-Always review migration changes before applying them to a database containing important data.
-
-## 6. Running the Backend
-
-Make sure that:
-
-- You are in the `Backend` directory.
-- The virtual environment and dependencies are available.
-- PostgreSQL is running.
-- `DATABASE_URL` is configured.
-- Database migrations have been applied.
-
-Start the FastAPI application:
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
-```
-
-The backend will be available at:
-
-```text
-http://127.0.0.1:8000
-```
-
-The `--reload` option automatically restarts the development server when source files change.
-
-To stop the server, press `CTRL + C` in the terminal.
-
-## 7. API Documentation and Testing
-
-FastAPI automatically generates interactive API documentation.
-
-After starting the backend, open:
-
-| URL | Description |
-|---|---|
-| `http://127.0.0.1:8000/docs` | Interactive Swagger UI |
-| `http://127.0.0.1:8000/redoc` | ReDoc documentation |
-| `http://127.0.0.1:8000/openapi.json` | OpenAPI specification |
-
-### 7.1. Test API endpoints using Swagger UI
-
-Open:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-To test an endpoint:
-
-1. Find the endpoint in the list.
-2. Expand it.
-3. Click **Try it out**.
-4. Enter the required parameters or request body.
-5. Click **Execute**.
-6. Review the response status code and response body.
-
-Swagger UI displays the endpoints registered in the application, including their HTTP methods, parameters, request schemas, and response schemas.
-
-### 7.2. Authentication
-
-For endpoints that require authentication, obtain a token using the appropriate authentication endpoint.
-
-If Bearer authentication is enabled in the API documentation, use the **Authorize** button in Swagger UI and enter the token in the required format.
-
-Follow the authentication requirements displayed by the actual API documentation.
-
-## 8. Automated Tests
-
-The project uses Python's built-in `unittest` framework.
-
-Tests are organized into three categories:
-
-| Test category | Purpose |
-|---|---|
-| Unit tests | Test individual functions and business logic |
-| API tests | Test HTTP endpoints and request/response behaviour |
-| Integration tests | Test interaction with the PostgreSQL database |
-
-Unit tests may use an in-memory SQLite database, while integration tests use a separate PostgreSQL test database.
-
-SQLite and PostgreSQL behave differently in some areas, so integration tests are important for verifying database behaviour against the actual database system.
-
-### 8.1. Configure the test environment
-
-Before running integration tests, configure:
-
-```powershell
-$env:TEST_DATABASE_URL = "postgresql+psycopg2://accommodation_user:YOUR_PASSWORD@127.0.0.1:5432/accommodation_db_test"
-
-$env:TOKEN_KEY = "test-only-secret-key"
-```
-
-Make sure the PostgreSQL server is running and the test database exists.
-
-### 8.2. Run unit tests
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests\unit -v
-```
-
-### 8.3. Run API tests
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests\api -v
-```
-
-### 8.4. Run integration tests
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests\integration -v
-```
-
-Integration tests require a working PostgreSQL connection and the `TEST_DATABASE_URL` variable.
-
-### 8.5. Run all tests
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-A successful test run finishes with:
-
-```text
-OK
-```
-
-If tests fail, review the error message and traceback to identify the cause.
-
-Do not consider the test suite successful if required tests report errors or failures.
-
-## 9. Continuous Integration
-
-The project uses GitHub Actions to automate backend checks.
-
-The workflow configuration is located in:
-
-```text
-.github/workflows/ci.yml
-```
-
-The workflow is configured to run for the GitHub events specified in its configuration, such as pushes and pull requests targeting the `main` branch.
-
-The CI workflow can perform the following steps:
-
-1. Check out the repository.
-2. Set up the required Python version.
-3. Install project dependencies.
-4. Start a PostgreSQL service for integration tests.
-5. Configure the required environment variables.
-6. Run automated tests.
-7. Report the workflow result.
-
-To check the results:
-
-1. Open the project repository on GitHub.
-2. Select the **Actions** tab.
-3. Open the latest workflow run.
-4. Review the results of each job and step.
-
-A successful CI run indicates that the configured automated checks have passed in the CI environment.
-
-## 10. Development Workflow
-
-The project uses Git and GitHub for version control and collaboration.
-
-Development work should follow a feature-branch workflow:
-
-1. Update the local `main` branch.
-2. Create a separate branch for the task.
-3. Implement the changes.
-4. Run the relevant tests locally.
-5. Commit the changes with a descriptive message.
-6. Push the branch to GitHub.
-7. Create a Pull Request targeting `main`.
-8. Review the code and CI results.
-9. Merge the Pull Request after the required checks pass.
-
-For more information about branches, commits, and Pull Requests, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## 11. Security Guidelines
-
-Follow these rules when working with the backend:
-
-- Never commit passwords, database credentials, or secret keys.
-- Keep `.env` and `.env.test` files out of version control.
-- Do not commit the `.venv/` directory.
-- Do not commit Python cache files.
-- Use a separate PostgreSQL database for integration tests.
-- Never run automated tests against a production database.
-- Keep project dependencies listed in the appropriate requirements files.
-- Review database migrations before applying them.
-- Do not expose sensitive information in API responses or logs.
-
-The `.gitignore` file should exclude local configuration files and generated Python files.
-
-Example entries:
-
-```gitignore
-.venv/
-__pycache__/
-*.pyc
-.env
-.env.test
-```
-
-Review the existing `.gitignore` before adding new entries.
-
-## 12. Troubleshooting
-
-### PowerShell blocks virtual environment activation
-
-Run:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-Then activate the environment again:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### Python or pip is not recognized
-
-Check that Python is installed and available:
-
-```powershell
-python --version
-```
-
-You can also use the virtual environment's Python executable:
-
-```powershell
-.\.venv\Scripts\python.exe --version
-```
-
-### A required Python package is missing
-
-Install the project dependencies again:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### PostgreSQL connection fails
-
-Check that:
-
-- PostgreSQL is running.
-- The database exists.
-- The username and password are correct.
-- The host and port are correct.
-- The connection string points to the intended database.
-- The required environment variable is configured.
-
-### Integration tests cannot connect to PostgreSQL
-
-Check the test database variable:
-
-```powershell
-$env:TEST_DATABASE_URL
-```
-
-Make sure it points to the separate test database and that the database name ends with `_test`.
-
-### Alembic cannot connect to the database
-
-Check `DATABASE_URL` and verify the connection:
-
-```powershell
-alembic current
-```
-
-### API documentation is unavailable
-
-Make sure the backend server is running and check the terminal for startup errors.
-
-Open:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-### Tests fail
-
-Read the complete traceback and identify the failing test.
-
-Check the environment variables, database connection, test data, and application code.
-
-Run the failing test separately before running the complete test suite again.
-
-## 13. Technology Stack
-
-The backend is built using the following technologies:
+## 2. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
+| Python 3.13 | Programming language |
 | FastAPI | REST API framework |
-| SQLAlchemy | Object-relational mapping and database access |
-| Alembic | Database migrations |
+| Pydantic | Request and response data validation |
+| SQLAlchemy | Object-relational mapping |
 | PostgreSQL | Relational database |
-| Pydantic | Data validation and serialization |
-| JWT | Token-based authentication |
-| unittest | Automated testing |
-| GitHub Actions | Continuous Integration |
+| Alembic | Database migrations |
+| PyJWT | JWT authentication |
+| Argon2 | Password hashing |
+| Docker Compose | Local database environment |
+| unittest | Automated backend testing |
+| coverage.py | Code coverage |
+| GitHub Actions | Continuous integration |
 
-## 14. Project Structure
+## 3. Backend Architecture
 
-The backend is located in the `Backend` directory.
+The backend uses a layered architecture.
 
-Important files and directories include:
-
-| File or directory | Purpose |
-|---|---|
-| `main.py` | FastAPI application entry point |
-| `requirements.txt` | Main Python dependencies |
-| `alembic.ini` | Alembic configuration |
-| `alembic/` | Database migration configuration and versions |
-| `tests/` | Automated tests |
-| `tests/unit/` | Unit tests |
-| `tests/api/` | API tests |
-| `tests/integration/` | Integration tests |
-| `.venv/` | Local Python virtual environment |
-
-The application also contains modules for API controllers, models, services, DTOs, and other backend functionality.
-
-To inspect the complete directory structure, run this command from the `Backend` directory:
-
-```powershell
-tree /F
+```text
+HTTP Request
+     |
+Controller
+     |
+DTO Validation
+     |
+Service Layer
+     |
+SQLAlchemy ORM
+     |
+PostgreSQL
 ```
 
-## 15. Useful Commands Reference
+Controllers define API endpoints and delegate application operations to services.
 
-All commands below assume that the terminal is opened in the `Backend` directory.
+Services implement business rules, authorization checks and database operations.
 
-| Task | Command |
+DTOs define structured request and response data.
+
+Database models define persistent entities and relationships.
+
+Centralized exception handling converts application errors into HTTP responses.
+
+## 4. Project Structure
+
+```text
+Backend/
+├── alembic/
+├── controllers/
+├── dtos/
+├── factories/
+├── models/
+├── services/
+├── tools/
+├── tests/
+├── database.py
+├── main.py
+├── e2e_server.py
+├── alembic.ini
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+| Component | Responsibility |
 |---|---|
-| Create virtual environment | `python -m venv .venv` |
-| Activate virtual environment | `.\.venv\Scripts\Activate.ps1` |
-| Install dependencies | `python -m pip install -r requirements.txt` |
-| Start backend | `.\.venv\Scripts\python.exe -m uvicorn main:app --reload` |
-| Check migration | `alembic current` |
-| View migration history | `alembic history` |
-| Apply migrations | `alembic upgrade head` |
-| Create migration | `alembic revision --autogenerate -m "description"` |
-| Roll back migration | `alembic downgrade -1` |
-| Run unit tests | `.\.venv\Scripts\python.exe -m unittest discover -s tests\unit -v` |
-| Run API tests | `.\.venv\Scripts\python.exe -m unittest discover -s tests\api -v` |
-| Run integration tests | `.\.venv\Scripts\python.exe -m unittest discover -s tests\integration -v` |
-| Run all tests | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` |
+| controllers | HTTP endpoints |
+| dtos | Request and response validation |
+| factories | Service construction and dependency configuration |
+| models | Database entities and relationships |
+| services | Business logic and database operations |
+| tools | Authentication and supporting implementations |
+| tests | Unit, API and integration testing |
+| alembic | Database migration history |
+| database.py | Database configuration and sessions |
+| main.py | Application initialization and error handling |
+| e2e_server.py | Dedicated E2E backend startup |
 
-## 16. Additional Resources
+## 5. Installation and Running
 
-- [Project GitHub Repository](https://github.com/Maxim-91/Accommodation-booking-service)
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-- [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
-- [Alembic Documentation](https://alembic.sqlalchemy.org/)
-- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
-- [Python unittest Documentation](https://docs.python.org/3/library/unittest.html)
-- [GitHub Actions Documentation](https://docs.github.com/en/actions)
+### Prerequisites
+
+- Python 3.13.
+- Docker Desktop.
+- Docker Compose.
+- Configured root `.env` file.
+
+Follow the environment configuration instructions in [README.md](README.md).
+
+From the repository root:
+
+```powershell
+docker compose up -d db
+cd Backend
+
+python -m venv .venv
+
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+### Service URLs
+
+| Service | URL |
+|---|---|
+| Backend | http://127.0.0.1:8000 |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| ReDoc | http://127.0.0.1:8000/redoc |
+| OpenAPI | http://127.0.0.1:8000/openapi.json |
+| Health check | http://127.0.0.1:8000/health |
+| Database health check | http://127.0.0.1:8000/health/db |
+
+## 6. Database and Migrations
+
+PostgreSQL provides persistent application storage.
+
+The database contains entities for users, accommodations, bookings and amenities.
+
+### Relationships
+
+The database implements one-to-many relationships between users, accommodations and bookings.
+
+An accommodation can have multiple bookings.
+
+A user can have multiple bookings.
+
+Accommodations and amenities have a many-to-many relationship.
+
+SQLAlchemy manages database relationships and queries.
+
+### Eager Loading
+
+Accommodation queries use `selectinload` to load related amenities.
+
+This approach avoids issuing a separate lazy-loading query for each accommodation when retrieving related amenities.
+
+### Migrations
+
+Database schema changes are managed through Alembic.
+
+Apply existing migrations:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Inspect the current migration:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic current
+```
+
+Inspect migration history:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic history
+```
+
+Database migrations must be reviewed before restoring an earlier application revision.
+
+## 7. Authentication and Authorization
+
+The backend provides registration, login and authenticated user information.
+
+Passwords are hashed using Argon2.
+
+Authentication uses JWT access tokens.
+
+Protected requests include:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+The backend supports symmetric and asymmetric token implementations.
+
+The token algorithm is selected through environment configuration and service construction.
+
+The standard local configuration uses HS512.
+
+Secret signing keys are configured outside committed source code.
+
+Authorization is enforced by backend services.
+
+Users can retrieve and cancel their own bookings.
+
+Accommodation modification and deletion are subject to ownership and applicable authorization rules.
+
+Frontend route protection is not treated as a security boundary.
+
+## 8. REST API and Business Rules
+
+### Authentication Endpoints
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/auth/register |
+| POST | /api/auth/login |
+| GET | /api/auth/me |
+
+### Accommodation Endpoints
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/accommodations/ |
+| GET | /api/accommodations/{id} |
+| POST | /api/accommodations/ |
+| PUT | /api/accommodations/{id} |
+| DELETE | /api/accommodations/{id} |
+
+### Booking Endpoints
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/bookings/ |
+| GET | /api/bookings/ |
+| DELETE | /api/bookings/{id} |
+
+The generated OpenAPI specification is the authoritative reference for exact request and response schemas.
+
+See [API Contract](docs/api-contract.md).
+
+### Business Rules
+
+The service layer enforces rules including:
+
+- Booking dates must be valid.
+- Bookings cannot start in the past.
+- Check-out must occur after check-in.
+- Guest capacity must not be exceeded.
+- The selected accommodation must be available.
+- Overlapping active bookings are rejected.
+- Users cannot access or cancel bookings belonging to other users.
+- Cancelled bookings cannot be cancelled repeatedly.
+
+Accommodation availability is filtered using database queries.
+
+The booking service validates availability again before creating a booking.
+
+Sequential overlap prevention is implemented and tested. Concurrent booking requests require additional verification.
+
+### Error Handling
+
+Centralized exception handlers provide HTTP error responses for invalid operations.
+
+Typical response codes include:
+
+- 401 Unauthorized.
+- 403 Forbidden.
+- 404 Not Found.
+- 409 Conflict.
+- 422 Unprocessable Entity.
+- 500 Internal Server Error.
+
+Unexpected internal exceptions are not intended to expose sensitive server details to clients.
+
+## 9. Automated Testing
+
+### 9.1 Backend Test Suites
+
+The backend includes:
+
+- Unit tests for application logic.
+- API tests for HTTP behavior.
+- PostgreSQL integration tests.
+
+Install development dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Run unit tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests/unit -v
+```
+
+Run API tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests/api -v
+```
+
+### PostgreSQL Integration Tests
+
+Integration tests require a dedicated PostgreSQL test database.
+
+Configure `.env.test` using the provided example file.
+
+Verify that `TEST_DATABASE_URL` refers to the dedicated test database rather than the development database.
+
+From the Backend directory:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import unittest; from dotenv import load_dotenv; load_dotenv('../.env.test', override=True); suite = unittest.defaultTestLoader.discover('tests/integration'); result = unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(not result.wasSuccessful())"
+```
+
+Previously documented backend test results:
+
+| Test suite | Passed |
+|---|---:|
+| Unit tests | 37 |
+| API tests | 31 |
+| PostgreSQL integration tests | 10 |
+| Total | 78 |
+
+These are historical results from the documented test run on 2026-11-30.
+
+The documented backend verification on 2026-11-30 recorded 78 passing tests, including 37 unit tests, 31 API tests and 10 PostgreSQL integration tests.
+
+### 9.2 End-to-End Testing
+
+The integrated application includes Playwright E2E tests.
+
+The E2E environment uses a dedicated PostgreSQL database and backend startup script.
+
+The tests cover the main booking journey and selected validation, authorization and resilience scenarios.
+
+See [End-to-End Testing](docs/e2e-testing.md).
+
+### 9.3 Code Coverage
+
+Code coverage can be collected for selected backend modules using coverage.py.
+
+From the Backend directory:
+
+```powershell
+.\.venv\Scripts\python.exe -m coverage erase
+
+.\.venv\Scripts\python.exe -m coverage run --source=services,controllers,tools,factories -m unittest discover -s tests/unit -v
+
+.\.venv\Scripts\python.exe -m coverage run --append --source=services,controllers,tools,factories -m unittest discover -s tests/api -v
+
+.\.venv\Scripts\python.exe -m coverage report -m
+```
+
+Generate an HTML report:
+
+```powershell
+.\.venv\Scripts\python.exe -m coverage html
+Start-Process .\htmlcov\index.html
+```
+
+The resulting percentage describes the selected backend modules exercised by the included test suites.
+
+Current coverage percentage: not yet recorded for the final documentation revision.
+
+## 10. Continuous Integration
+
+GitHub Actions provides automated backend verification.
+
+The backend CI workflow includes Python setup, dependency installation, PostgreSQL configuration and automated test execution.
+
+A separate E2E workflow verifies the integrated application.
+
+CI results are available in:
+
+https://github.com/Maxim-91/Accommodation-booking-service/actions
+
+Development uses feature branches and Pull Requests.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 11. Security and Dependency Management
+
+Implemented security measures include:
+
+- Password hashing.
+- JWT authentication.
+- Authorization and ownership checks.
+- Input validation.
+- Centralized error handling.
+- Environment-based secret configuration.
+- Separate development and test databases.
+
+Backend dependencies are defined in:
+
+- `requirements.txt`
+- `requirements-dev.txt`
+
+Not all backend dependency versions are fully locked.
+
+Dependency security checks can be performed using pip-audit.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pip-audit
+
+.\.venv\Scripts\python.exe -m pip_audit
+```
+
+A requirements-based audit can also be performed:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip_audit -r requirements.txt
+```
+
+The environment audit and requirements-based audit have different scopes.
+
+The backend dependency audit performed using `pip-audit` on 2026-12-06 identified 14 known vulnerabilities across three installed Python packages.
+
+The affected dependencies are documented in the dependency security results below.
+
+The findings require evaluation of affected versions, dependency usage, available updates and application impact.
+
+Current audit results and remediation status must be recorded after final verification.
+
+The project must not be described as free of known vulnerabilities without supporting evidence.
+
+## 12. Verification Results
+
+### Automated tests
+
+The documented full-stack verification on 2026-11-30 recorded the following results:
+
+| Test suite | Result |
+|---|---|
+| Backend unit tests | 37/37 passed |
+| Backend API tests | 31/31 passed |
+| PostgreSQL integration tests | 10/10 passed |
+| Total backend tests | 78/78 passed |
+| Frontend automated tests | 127/127 passed |
+| Playwright E2E tests | 14/14 passed |
+| Total application tests | 219/219 passed |
+
+### Dependency security
+
+The dependency audit performed on 2026-12-06 identified 14 known vulnerabilities affecting the following installed packages:
+
+| Package | Installed version |
+|---|---|
+| dnspython | 2.9.0 |
+| opentelemetry-api | 1.45.1 |
+| pip | 25.0.1 |
+
+Dependency assessment and remediation are included in further backend development.
+
+## 13. Related Documentation
+
+- [README.md](README.md)
+- [Frontend Documentation](FrontendDoc.md)
+- [API Contract](docs/api-contract.md)
+- [Frontend Testing](docs/frontend-testing.md)
+- [End-to-End Testing](docs/e2e-testing.md)
+- [Accessibility Audit](docs/accessibility-audit.md)
+- [Course Requirements and Project Overview](README.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md)
