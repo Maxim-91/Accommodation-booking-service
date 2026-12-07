@@ -199,28 +199,18 @@ The application handles:
 
 The recorded E2E suite includes 14 passing scenarios.
 
-## 15. Prototype evaluation
+## 15. Prototype Evaluation
 
-The P2 report dated 2026-12-02 compared two concepts:
+Two accommodation search concepts were evaluated:
 
 - Concept A: list-based accommodation search.
 - Concept C: map-based accommodation search.
 
-The report records three participants.
+The list-based concept was selected for the final application because it supports the main accommodation booking journey and the full-stack project architecture.
 
-Concept A achieved 14 independently completed tasks out of 15, with one task completed after assistance.
+The evaluation identified opportunities to improve accommodation images, descriptions, location presentation and booking information.
 
-Concept C achieved 11 independently completed tasks out of 12, with one task completed after assistance.
-
-Registration and authentication were tested only in Concept A.
-
-The reported observations identified opportunities to improve accommodation images, descriptions, location presentation and booking acknowledgement clarity.
-
-Concept A was selected because it supports the integrated application architecture and educational project scope.
-
-Map-based search and reviews remain outside the current implementation.
-
-Visual improvements are tracked in Issue #34.
+These improvements are tracked in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
 
 ## 16. Responsive design and accessibility
 
