@@ -56,7 +56,7 @@ node --experimental-strip-types --test src/userJourney.test.ts
 | Production build | Passed |
 | Playwright E2E tests | 14/14 passed |
 
-### K1 verification on 2026-12-06
+### Verification on 2026-12-06
 
 | Check | Result |
 |---|---|
@@ -72,8 +72,6 @@ node --experimental-strip-types --test src/userJourney.test.ts
 Reviewed application baseline:
 
 `4f828fafef94ef40ce9702f6357ca283ce236309`
-
-The K2 review reused the K1 verification results because the application version had not changed between the reviews.
 
 ## 5. Integrated E2E testing
 
@@ -101,7 +99,7 @@ The E2E workflow is defined in:
 
 `.github/workflows/e2e-ci.yml`
 
-The K1 report references successful CI runs:
+Recorded successful CI runs:
 
 - [Frontend CI](https://github.com/Maxim-91/Accommodation-booking-service/actions/runs/46912272859/job/143570626155)
 - [Backend CI](https://github.com/Maxim-91/Accommodation-booking-service/actions/runs/46471076840/job/142032774717)
@@ -111,7 +109,7 @@ These are recorded CI references. The individual run commits must be checked whe
 
 ## 7. Manual and accessibility evidence
 
-The P2 report documents prototype usability evaluation.
+The application design was evaluated through prototype usability testing.
 
 The accessibility audit performed on 2026-11-28 documents responsive layouts, keyboard navigation, Windows Narrator, browser zoom and automated accessibility checks.
 
