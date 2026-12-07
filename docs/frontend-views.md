@@ -249,4 +249,3 @@ See [Accessibility Audit](accessibility-audit.md).
 - [Frontend Testing](frontend-testing.md)
 - [End-to-End Testing](e2e-testing.md)
 - [Accessibility Audit](accessibility-audit.md)
-- [Release Readiness](release-readiness.md)
