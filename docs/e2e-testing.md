@@ -159,7 +159,7 @@ Playwright report:
 
 The recorded run emitted a short HS512 key warning. The test-key configuration should use an appropriately sized random key, and the warning should be checked during subsequent verification.
 
-The K1 review on 2026-12-06 additionally recorded 14/14 passing Playwright tests.
+Repeated verification on 2026-12-06 recorded 14/14 passing Playwright tests.
 
 Reviewed application baseline:
 
@@ -183,7 +183,7 @@ The workflow runs on configured pushes, pull requests and manual dispatch.
 
 HTML reports and failure artifacts are retained for 14 days.
 
-The K1 review references the following successful E2E CI run:
+Recorded successful E2E CI run:
 
 https://github.com/Maxim-91/Accommodation-booking-service/actions/runs/46471076991/job/142032775032
 
