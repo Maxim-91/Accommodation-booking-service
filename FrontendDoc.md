@@ -454,3 +454,7 @@ Sign in again to retrieve persistent personal bookings.
 This documentation describes the integrated frontend implementation following Issues #31 and #32 and the documentation review in Issue #33.
 
 The recorded verification results originate from the project testing documentation.
+
+Further frontend development focuses on:
+
+Visual interface improvements are tracked in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
