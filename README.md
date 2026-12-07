@@ -132,26 +132,35 @@ Keep this terminal running.
 | Backend API | http://127.0.0.1:8000 |
 | Swagger UI | http://127.0.0.1:8000/docs |
 | ReDoc | http://127.0.0.1:8000/redoc |
+| OpenAPI specification | http://127.0.0.1:8000/openapi.json |
 | Backend health check | http://127.0.0.1:8000/health |
 | Database health check | http://127.0.0.1:8000/health/db |
 
 The frontend communicates with the backend through the Vite API proxy.
 
-### Step 8 — Prepare demonstration data
+### Step 8 — Prepare Demonstration Data
 
 A newly initialized database may not contain accommodation records.
 
-To test the complete booking journey, open Swagger UI, register and authenticate a demonstration user, and create accommodation records using `POST /api/accommodations/`.
+To test the complete booking journey:
+
+1. Open Swagger UI.
+2. Register a demonstration accommodation owner.
+3. Authenticate the owner.
+4. Create accommodation records using `POST /api/accommodations/`.
+5. Open the frontend.
+6. Register a separate demonstration traveller.
+7. Search for accommodation and create a booking.
 
 Use synthetic data only.
 
-Register a separate traveller account through the frontend to test accommodation search, booking creation and cancellation.
+---
 
-### Subsequent startup
+## Subsequent Startup
 
-After the initial setup, use the following commands to restart the application.
+### Terminal 1 — PostgreSQL and Backend
 
-**Terminal 1 — PostgreSQL and Backend:**
+From the repository root:
 
 ```powershell
 docker compose up -d db
@@ -163,7 +172,9 @@ cd Backend
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
-**Terminal 2 — Frontend:**
+### Terminal 2 — Frontend
+
+From the repository root:
 
 ```powershell
 cd Frontend
@@ -171,9 +182,7 @@ cd Frontend
 npm start
 ```
 
-Both terminals must initially be opened in the repository root.
-
-### Stop the application
+### Stop the Application
 
 Press `Ctrl+C` in both terminals.
 
@@ -184,6 +193,7 @@ docker compose stop db
 ```
 
 PostgreSQL data is preserved in the persistent Docker volume.
+
 
 ### Additional documentation
 
@@ -280,24 +290,141 @@ The project will be considered successful when:
 
 ---
 
-### End-to-end testing
+## Testing and Continuous Integration
 
-StayBooking uses Playwright to verify the complete accommodation booking journey across the frontend, backend and PostgreSQL database.
+The project includes:
 
-End-to-end tests require a dedicated PostgreSQL database named `accommodation_e2e_test`.
+- Frontend automated tests.
+- TypeScript validation.
+- Backend unit tests.
+- Backend API tests.
+- PostgreSQL integration tests.
+- Playwright end-to-end tests.
+- GitHub Actions workflows.
 
-Configure the test environment using `.env.test.example` as a template for `.env.test`.
+The previously documented test results from 2026-11-30 are:
 
-From the Frontend directory:
+| Test suite | Passed |
+|---|---:|
+| Frontend tests | 127 |
+| Backend unit tests | 37 |
+| Backend API tests | 31 |
+| PostgreSQL integration tests | 10 |
+| Playwright E2E tests | 14 |
+| Total | 219 |
 
-```bash
-npm ci
-npx playwright install chromium
+These are historical documented results. Current results must be verified for the final project revision.
+
+### Frontend Checks
+
+From the `Frontend` directory:
+
+```powershell
+npm run lint
+npm test
+npm run build
+```
+
+The lint script performs TypeScript validation.
+
+### End-to-End Tests
+
+From the `Frontend` directory:
+
+```powershell
 npm run test:e2e
 ```
 
-The frontend and backend servers are started automatically by Playwright.
+Before running E2E tests, stop manually started frontend and backend servers and configure the dedicated test database.
 
-See [End-to-End Testing](docs/e2e-testing.md) for environment configuration, test scenarios and execution instructions.
+See the detailed testing documentation for prerequisites and database configuration.
+
+### Continuous Integration
+
+The repository includes separate workflows for:
+
+- Frontend CI.
+- Backend CI.
+- End-to-End CI.
+
+Workflow results are available in [GitHub Actions](https://github.com/Maxim-91/Accommodation-booking-service/actions).
 
 ---
+
+## Security and Privacy
+
+The project is intended for educational use with synthetic data.
+
+Implemented security measures include:
+
+- Password hashing.
+- JWT authentication.
+- Backend authorization.
+- Ownership checks.
+- Input validation.
+- Environment-based configuration.
+- Separate development and testing databases.
+
+JWT tokens are stored in frontend application memory.
+
+Reloading the page requires the user to authenticate again. Accommodation and booking data remain stored in PostgreSQL.
+
+Dependency security checks must be evaluated separately. The implemented security measures do not constitute a complete production security assessment.
+
+---
+
+## Known Limitations
+
+- No real payment processing.
+- No real email notifications.
+- No map-based accommodation search.
+- No user review system.
+- No commercial production infrastructure.
+- JWT authentication is not persisted across page reloads.
+- API response runtime validation is partial.
+- Backend dependency versions are not fully locked.
+- Historical booking prices are not stored separately.
+- Concurrent booking requests require additional verification.
+- Playwright E2E testing currently focuses on Chromium.
+- Final accessibility and performance verification must be recorded for the evaluated project revision.
+- Remaining visual improvements are tracked in Issue #34.
+
+---
+
+## Release and Handover
+
+A release candidate must be identified by its Git commit SHA.
+
+Before accepting a release candidate:
+
+1. Verify the required automated tests.
+2. Review the corresponding GitHub Actions results.
+3. Verify the main booking journey.
+4. Review accessibility and performance evidence.
+5. Evaluate dependency security findings.
+6. Confirm documentation accuracy.
+7. Record known limitations and the release decision.
+
+For rollback, identify a previously verified commit, review database migration compatibility, preserve required database data, restore the selected source revision, reinstall dependencies and repeat the required verification.
+
+The rollback procedure is a documented recovery plan and must not be described as successfully tested without actual verification.
+
+---
+
+## Development Status
+
+The frontend and backend are integrated.
+
+The main accommodation booking journey is implemented, including persistent booking storage and authenticated booking management.
+
+Issue #33 focuses on finalizing documentation and reviewing course requirements.
+
+Remaining visual improvements are tracked separately in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
+
+---
+
+## Author
+
+© Maksym Kotlubaiev
+
+Personal educational project.
