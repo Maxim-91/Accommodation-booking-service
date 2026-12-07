@@ -446,5 +446,5 @@ Sign in again to retrieve persistent personal bookings.
 - [Frontend Testing](docs/frontend-testing.md)
 - [End-to-End Testing](docs/e2e-testing.md)
 - [Accessibility Audit](docs/accessibility-audit.md)
-- [Course Requirements](docs/course-requirements.md)
+- [Course Requirements and Project Overview](README.md)
 - [Contributing](CONTRIBUTING.md)
