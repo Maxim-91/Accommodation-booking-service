@@ -133,4 +133,3 @@ A separate complete manual regression result for the final integrated applicatio
 - [Frontend Documentation](../FrontendDoc.md)
 - [End-to-End Testing](e2e-testing.md)
 - [Accessibility Audit](accessibility-audit.md)
-- [Release Readiness](release-readiness.md)
