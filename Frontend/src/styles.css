@@ -2396,3 +2396,312 @@ textarea[aria-invalid="true"],
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+
+/* ==========================================
+   Issue #66 — Integrated frontend UI restoration
+========================================== */
+
+button,
+.button {
+  max-width: 100%;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  border-radius: 10px;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.search > *,
+.booking-fields > *,
+.booking-layout > *,
+.confirmation-grid > *,
+.booking-summary-list > div > *,
+.my-booking-card > *,
+.my-booking-heading > *,
+.my-booking-details > *,
+.my-booking-price > *,
+.property > *,
+.price,
+.property-description {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.price strong,
+.big-price,
+.booking-total strong,
+.my-booking-price strong {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.price {
+  gap: 8px;
+}
+
+.price .button,
+.booking .button {
+  width: 100%;
+}
+
+.property-description h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.property-description p {
+  overflow-wrap: anywhere;
+}
+
+.booking-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.booking-form label,
+.booking-summary,
+.confirmation-card {
+  min-width: 0;
+}
+
+.booking-form input:not([type="checkbox"]),
+.booking-form select,
+.booking-form textarea {
+  max-width: 100%;
+  min-height: 48px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.booking-checkbox span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-summary-image,
+.confirmation-image {
+  margin-bottom: 16px;
+}
+
+.booking-summary-list dt,
+.booking-summary-list dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-notice {
+  margin-top: 16px;
+}
+
+.my-bookings-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.booking-status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.booking-stat .stat-pending {
+  color: #92400e;
+}
+
+.confirmation-icon.confirmation-icon-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.booking-status {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.my-bookings-filters {
+  flex-wrap: wrap;
+}
+
+.my-booking-details dd {
+  overflow-wrap: anywhere;
+}
+
+.my-booking-actions > * {
+  max-width: 100%;
+}
+
+.auth-field input {
+  max-width: 100%;
+}
+
+.password-input-wrapper {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.password-toggle {
+  min-width: 64px;
+}
+
+/* Desktop and compact laptop */
+
+@media (max-width: 1200px) {
+  .search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .property {
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  }
+
+  .price {
+    grid-column: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .destinations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-summary {
+    position: static;
+    grid-row: auto;
+  }
+
+  .my-bookings-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .header-inner {
+    gap: 12px;
+  }
+
+  .header-inner > nav {
+    gap: 12px;
+  }
+
+  .hero {
+    padding: 28px 16px;
+  }
+
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .search input,
+  .search select {
+    font-size: 16px;
+  }
+
+  .listing,
+  .detail-layout,
+  .property,
+  .booking-layout,
+  .booking-fields,
+  .confirmation-grid,
+  .my-booking-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .property-photo {
+    height: auto;
+    min-height: 0;
+  }
+
+  .property img,
+  .property .photo-fallback {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .price {
+    grid-column: auto;
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .price .button {
+    width: 100%;
+  }
+
+  .booking-summary {
+    position: static;
+    grid-row: auto;
+  }
+
+  .booking-steps {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Small mobile */
+
+@media (max-width: 420px) {
+  .destinations,
+  .my-bookings-stats,
+  .my-booking-details,
+  .filter-form fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel,
+  .booking-section,
+  .booking-summary,
+  .confirmation-card,
+  .property {
+    padding: 16px;
+  }
+
+  .destination img,
+  .destination .photo-fallback {
+    height: 150px;
+  }
+
+  .booking-summary-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .booking-summary-list dd {
+    text-align: left;
+  }
+
+  .my-booking-actions > *,
+  .confirmation-actions > * {
+    width: 100%;
+  }
+
+  .auth-panel {
+    padding: 20px 16px;
+  }
+}
