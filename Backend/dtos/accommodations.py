@@ -1,8 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
-
 from pydantic import BaseModel, ConfigDict, Field
 from dtos.amenities import AmenityDto
+
 
 class AccommodationDto(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -15,6 +15,7 @@ class AccommodationDto(BaseModel):
     price_per_night: Decimal
     max_guests: int
     amenities: list[AmenityDto] = Field(default_factory=list)
+    images: list[str] = Field(default_factory=list)
     is_active: bool
     created_at: datetime
 
@@ -26,6 +27,7 @@ class CreateAccommodationReq(BaseModel):
     price_per_night: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     max_guests: int = Field(gt=0)
     amenity_ids: list[int] = Field(default_factory=list)
+    images: list[str] = Field(default_factory=list, max_length=5)
     is_active: bool = True
 
 
@@ -36,4 +38,5 @@ class UpdateAccommodationReq(BaseModel):
     price_per_night: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     max_guests: int = Field(gt=0)
     amenity_ids: list[int] = Field(default_factory=list)
+    images: list[str] | None = Field(default=None, max_length=5)
     is_active: bool = True
