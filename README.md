@@ -142,15 +142,25 @@ The frontend communicates with the backend through the Vite API proxy.
 
 A newly initialized database may not contain accommodation records.
 
-To test the complete booking journey:
+To populate the database and test the complete booking journey:
 
-1. Open Swagger UI.
-2. Register a demonstration accommodation owner.
-3. Authenticate the owner.
-4. Create accommodation records using `POST /api/accommodations/`.
-5. Open the frontend.
-6. Register a separate demonstration traveller.
+1. Open the frontend at http://localhost:5173.
+2. Register a demonstration owner account or use an existing account.
+3. Open a separate terminal and run:
+
+```powershell
+cd Backend
+.\.venv\Scripts\python.exe seed_demo_data.py
+```
+
+4. Enter `DEMO` to confirm the operation.
+5. Enter the demonstration owner's email address and password.
+6. Register a separate demonstration traveller account.
 7. Search for accommodation and create a booking.
+
+The script creates 100 fictional accommodations across 12 destinations, including image galleries and amenities.
+
+For detailed instructions and dataset information, see [Demonstration Data](#demonstration-data).
 
 Use synthetic data only.
 
@@ -581,7 +591,8 @@ Dependency security checks must be evaluated separately. The implemented securit
 - Concurrent booking requests require additional verification.
 - Playwright E2E testing currently focuses on Chromium.
 - Final accessibility and performance verification must be recorded for the evaluated project revision.
-- Remaining visual improvements are tracked in Issue #34.
+- Accommodation photographs are locally stored illustrative assets.
+- Dynamic accommodation image uploading and management are not implemented.
 
 ---
 
@@ -609,13 +620,17 @@ The rollback procedure is a documented recovery plan and must not be described a
 
 The frontend, backend and PostgreSQL database are integrated.
 
-The application supports accommodation search, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
+The application supports accommodation search, image galleries, amenities, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
+
+The frontend interface was restored and improved after backend integration in Issue #66.
+
+Issue #69 introduced 30 locally stored accommodation photographs and automated database seeding for 100 fictional accommodations across 12 international destinations, including image galleries and varied amenities.
 
 The documented full-stack verification on 2026-11-30 recorded 219 passing automated tests.
 
-The project includes automated CI workflows and technical documentation covering installation, architecture, API integration, database migrations, testing and accessibility.
+The project includes automated CI workflows and technical documentation covering installation, architecture, API integration, database migrations, demonstration data, testing and accessibility.
 
-The remaining planned development task is visual interface improvement in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
+Current limitations are documented in the Known Limitations section.
 
 ---
 

@@ -70,6 +70,7 @@ Backend/
 ├── database.py
 ├── main.py
 ├── e2e_server.py
+├── seed_demo_data.py
 ├── alembic.ini
 ├── requirements.txt
 └── requirements-dev.txt
@@ -88,6 +89,7 @@ Backend/
 | database.py | Database configuration and sessions |
 | main.py | Application initialization and error handling |
 | e2e_server.py | Dedicated E2E backend startup |
+| seed_demo_data.py | Local demonstration database seeding |
 
 ## 5. Installation and Running
 
@@ -134,6 +136,10 @@ PostgreSQL provides persistent application storage.
 
 The database contains entities for users, accommodations, bookings and amenities.
 
+Accommodation records also contain an ordered JSON array of image paths. The first image is used as the main accommodation photograph, while the remaining images are displayed in the accommodation details gallery.
+
+Image files are stored locally in `Frontend/public/images/`. PostgreSQL stores image paths rather than binary image files.
+
 ### Relationships
 
 The database implements one-to-many relationships between users, accommodations and bookings.
@@ -175,6 +181,26 @@ Inspect migration history:
 ```
 
 Database migrations must be reviewed before restoring an earlier application revision.
+
+### Demonstration Database Seeding
+
+The `Backend/seed_demo_data.py` script populates the local PostgreSQL database with synthetic demonstration data.
+
+The dataset includes:
+
+- 100 fictional accommodations across 12 destinations in five countries.
+- Eight accommodation types with varied prices and guest capacities.
+- Three to five photographs per accommodation.
+- A catalogue of 15 amenities.
+- Six to nine amenities per new accommodation.
+
+The script authenticates an existing demonstration owner through the REST API and JWT authentication. Database records are created or supplemented through SQLAlchemy in a single transaction.
+
+Existing accommodation records, prices, photographs and bookings are preserved. Repeated sequential execution does not create duplicate demonstration accommodations.
+
+Execution is restricted to the local PostgreSQL database `accommodation_db`.
+
+Detailed setup instructions are available in the [Demonstration Data](README.md#demonstration-data) section of the README.
 
 ## 7. Authentication and Authorization
 

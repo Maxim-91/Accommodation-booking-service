@@ -23,8 +23,14 @@ The application is integrated with the FastAPI backend and PostgreSQL database.
 | #32 | Integrated end-to-end testing |
 | #33 | Course requirement and documentation review |
 | #34 | Visual interface improvements |
+| #66 | Frontend UI restoration after backend integration |
+| #69 | Accommodation images and demonstration database seeding |
 
 The initial standalone frontend used demonstration data. Issues #31 and #32 established the integrated application and its automated end-to-end verification.
+
+Issue #66 restored and improved the frontend interface after backend integration.
+
+Issue #69 introduced locally stored accommodation photographs, image galleries and automated database seeding with 100 fictional accommodations and varied amenities.
 
 ## 3. Application views
 
@@ -57,13 +63,17 @@ Search criteria are represented in URL parameters.
 
 Destination information is retrieved from the accommodation catalogue.
 
+Destination cards display a main photograph selected from the available accommodation images. A placeholder is displayed when no photograph is available.
+
 ## 5. Search results
 
 The results view presents accommodations that match the search criteria.
 
 Backend availability and capacity filtering is combined with frontend presentation filtering.
 
-Accommodation cards provide property information, nightly price and navigation to the details view.
+Accommodation cards display the main accommodation photograph, property information, guest capacity, nightly price and navigation to the details view.
+
+The first image returned by the accommodation API is used as the main photograph. Accommodations without images display a placeholder.
 
 Supported interface states:
 
@@ -77,6 +87,10 @@ Retry functionality is provided for supported loading failures.
 ## 6. Accommodation details
 
 The details view presents the selected accommodation's title, location, description, capacity, amenities and nightly price.
+
+A responsive image gallery displays up to five accommodation photographs. Demonstration accommodations include three to five photographs and six to nine amenities.
+
+Image paths and amenities are retrieved from the backend API. Accommodations without photographs display an appropriate placeholder.
 
 The user can return to the search results while retaining the search context.
 
@@ -210,7 +224,10 @@ The list-based concept was selected for the final application because it support
 
 The evaluation identified opportunities to improve accommodation images, descriptions, location presentation and booking information.
 
-These improvements are tracked in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
+The improvements identified in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34) informed further development:
+
+- [Issue #66](https://github.com/Maxim-91/Accommodation-booking-service/issues/66): frontend UI restoration and responsive layout improvements.
+- [Issue #69](https://github.com/Maxim-91/Accommodation-booking-service/issues/69): accommodation photographs, image galleries, amenities and demonstration database seeding.
 
 ## 16. Responsive design and accessibility
 
@@ -224,7 +241,8 @@ See [Accessibility Audit](accessibility-audit.md).
 
 ## 17. Known limitations
 
-- Accommodation images and visual presentation require improvement.
+- Accommodation photographs are illustrative and may be reused across demonstration listings.
+- Dynamic image uploading and image management are not implemented.
 - No map-based search or user reviews.
 - No payment processing.
 - Authentication is held in memory.
