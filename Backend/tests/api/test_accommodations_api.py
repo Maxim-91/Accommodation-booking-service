@@ -66,6 +66,64 @@ class AccommodationsApiTests(ApiTestCaseMixin, unittest.TestCase):
         self.assertEqual(response.json()["owner_id"], self.owner.id)
         self.assertEqual(response.json()["title"], "API Apartment")
 
+
+    def test_create_accommodation_with_images(self):
+        images = [
+            "/images/accommodation-01.jpg",
+            "/images/accommodation-02.jpg",
+            "/images/accommodation-03.jpg",
+        ]
+
+        response = self.create_accommodation(images=images)
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["images"], images)
+
+        accommodation_id = response.json()["id"]
+
+        response = self.client.get(
+            f"/api/accommodations/{accommodation_id}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["images"], images)
+
+    def test_create_accommodation_without_images(self):
+        response = self.create_accommodation()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["images"], [])
+
+    def test_update_accommodation_images(self):
+        created = self.create_accommodation(
+            images=["/images/accommodation-01.jpg"]
+        )
+
+        accommodation_id = created.json()["id"]
+
+        images = [
+            "/images/accommodation-02.jpg",
+            "/images/accommodation-03.jpg",
+        ]
+
+        response = self.client.put(
+            f"/api/accommodations/{accommodation_id}",
+            json=self.accommodation_payload(images=images),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["images"], images)
+
+    def test_reject_more_than_five_images(self):
+        images = [
+            f"/images/accommodation-{i:02d}.jpg"
+            for i in range(1, 7)
+        ]
+
+        response = self.create_accommodation(images=images)
+
+        self.assertEqual(response.status_code, 422)
+
     def test_create_accommodation_with_amenity(self):
         amenity = Amenity(name="Wi-Fi")
         self.session.add(amenity)
