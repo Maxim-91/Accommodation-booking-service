@@ -2705,3 +2705,28 @@ button,
     padding: 20px 16px;
   }
 }
+
+/* Accommodation image galleries */
+
+@media (min-width: 768px) {
+  .gallery:has(> :nth-child(3):last-child) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, 140px);
+  }
+
+  .gallery:has(> :nth-child(3):last-child) > :first-child {
+    grid-row: span 2;
+  }
+
+  .gallery:has(> :nth-child(5):last-child) {
+    grid-template-columns:
+      minmax(0, 2fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    grid-template-rows: repeat(2, 180px);
+  }
+
+  .gallery:has(> :nth-child(5):last-child) > :first-child {
+    grid-row: span 2;
+  }
+}
