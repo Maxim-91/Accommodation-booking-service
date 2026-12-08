@@ -203,7 +203,7 @@ Detailed frontend and backend documentation, architecture descriptions, API spec
 
 ## Demonstration Data
 
-StayBooking provides an automated database seeding script for creating 100 fictional accommodations with locally stored photographs.
+StayBooking provides an automated database seeding script (`Backend/seed_demo_data.py`) that creates 100 fictional accommodations across 12 international destinations, including photographs and amenities.
 
 ### 1. Populate the demonstration database
 
@@ -231,7 +231,7 @@ npm ci
 npm start
 ```
 
-Open http://localhost:5173 and register a demonstration owner account.
+Open [http://localhost:5173](http://localhost:5173) and register a demonstration owner account or use an existing account.
 
 **Run the seeding script in another terminal:**
 
@@ -240,37 +240,53 @@ cd Backend
 .\.venv\Scripts\python.exe seed_demo_data.py
 ```
 
-In field `Type DEMO to continue:` enter
-```powershell
-DEMO
-```
-to confirm the operation, followed by the registered owner's email address and password, in other words:
+Enter the requested information:
 
-than in field `Existing demo owner email:` enter the email address that was either newly created now or already exists in the current database,
+| Terminal prompt | Input |
+|---|---|
+| `Type DEMO to continue:` | Enter `DEMO` to confirm the operation. |
+| `Existing demo owner email:` | Enter the email address of the registered demonstration owner. |
+| `Password:` | Enter the password associated with this account. |
 
-than in field `Password:` enter the password for the account associated with this email address. As the password is entered, the characters may not be displayed - this is normal behavior in Terminal.
+Password characters may not be displayed while typing. This is normal terminal behaviour.
 
-Expected output on the first successful run:
+**Expected output on the first successful run with no existing demonstration records or amenities:**
 
 ```text
+Amenities created: 15
 Created: 100
+Updated: 0
 Skipped: 0
 Completed.
 ```
 
-The script preserves existing database records. Running it again skips previously seeded accommodations.
+**Expected output when updating 100 previously seeded accommodations without amenities:**
 
 ```text
+Amenities created: 15
 Created: 0
+Updated: 100
+Skipped: 0
+Completed.
+```
+
+**Expected output on subsequent runs when all demonstration records are complete:**
+
+```text
+Amenities created: 0
+Created: 0
+Updated: 0
 Skipped: 100
 Completed.
 ```
 
-Use only the local demonstration database. Do not run the script against automated test or production databases.
+The script preserves existing accommodation records, prices, photographs and bookings. Missing amenities and image galleries are added without creating duplicate accommodations. The number of newly created amenities depends on the existing database contents.
+
+When updating previously seeded accommodations, use the original demonstration owner account.
+
+The script is restricted to the local PostgreSQL database `accommodation_db`.
 
 ### 2. Demonstration dataset
-
-The generated dataset contains:
 
 | Parameter | Value |
 |---|---|
@@ -280,8 +296,10 @@ The generated dataset contains:
 | Accommodation types | 8 |
 | Unique photographs | 30 |
 | Photographs per accommodation | 3–5 |
+| Available amenities | 15 |
+| Amenities per new accommodation | 6–9 |
 | Guest capacity | 1–6 guests |
-| Nightly price | €25–€210 |
+| Nightly price range | €25–€210 |
 | Accommodation status | Active |
 | Currency | EUR |
 
@@ -316,7 +334,7 @@ The generated dataset contains:
 | Compact Apartment | 1–2 |
 | Premium Residence | 3–6 |
 
-Each accommodation includes a unique title, description, destination, nightly price, guest capacity, owner and image gallery.
+Each accommodation includes a unique title, description, destination, nightly price, guest capacity, owner, active status, image gallery and amenities.
 
 ### 5. Accommodation images
 
@@ -333,19 +351,47 @@ Each accommodation receives three to five different photographs:
 - One main photograph for accommodation cards.
 - Two to four additional photographs for the accommodation details gallery.
 
-Photographs are reused across demonstration listings, but individual galleries contain no duplicate images.
+Photographs are reused across demonstration listings without duplicate images within individual galleries.
 
 Image paths are stored in PostgreSQL and delivered to the frontend through the REST API.
 
-### 6. Implementation and purpose
+**Image source:** [Unsplash](https://unsplash.com/).
 
-The seeding script uses the existing REST API, JWT authentication and accommodation creation logic. It does not require additional Python dependencies or direct SQL inserts.
+**Image licence:** [Unsplash License](https://unsplash.com/license).
 
-The demonstration dataset supports accommodation search, guest capacity filtering, image galleries, booking creation, booking history and cancellation.
+### 6. Accommodation amenities
 
-All accommodation listings, descriptions and prices are fictional. Photographs are illustrative and do not represent actual bookable properties.
+The seeding script creates a catalogue of 15 amenities and assigns six to nine amenities to each new demonstration accommodation.
 
-Source of all images and licensing: [unsplash.com](https://unsplash.com/license).
+| Category | Amenities |
+|---|---|
+| Essentials | Wi-Fi, Kitchen, Private bathroom |
+| Comfort | Heating, Air conditioning, TV |
+| Household | Washing machine, Dishwasher, Microwave, Coffee machine |
+| Facilities | Free parking, Balcony, Elevator |
+| Additional | Sauna, Workspace |
+
+Every demonstration accommodation receives Wi-Fi, a kitchen and a private bathroom. Additional amenities vary by accommodation and destination.
+
+Heating or air conditioning is assigned according to the destination. Sauna is available as an optional amenity for accommodations in Finland.
+
+Amenities are stored in PostgreSQL using the existing many-to-many relationship between accommodations and amenities.
+
+### 7. Implementation and purpose
+
+The seeding script uses the existing REST API and JWT authentication to verify the demonstration owner. Accommodations, image paths and amenities are saved through SQLAlchemy in a single database transaction.
+
+No additional Python dependencies or manual SQL inserts are required.
+
+The demonstration dataset supports:
+
+- Accommodation search and guest capacity filtering.
+- Accommodation cards and image galleries.
+- Accommodation details and amenities.
+- Booking creation and confirmation.
+- Booking history and cancellation.
+
+All accommodation listings, descriptions and prices are fictional and intended for educational and demonstration purposes. Photographs are illustrative and do not represent actual bookable properties.
 
 ---
 
