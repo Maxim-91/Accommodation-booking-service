@@ -201,6 +201,154 @@ Detailed frontend and backend documentation, architecture descriptions, API spec
 
 ---
 
+## Demonstration Data
+
+StayBooking provides an automated database seeding script for creating 100 fictional accommodations with locally stored photographs.
+
+### 1. Populate the demonstration database
+
+Run the following commands from the project root using PowerShell.
+
+**Start PostgreSQL:**
+
+```powershell
+docker compose up -d db
+```
+
+**Apply database migrations and start the backend:**
+
+```powershell
+cd Backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+**Start the frontend in a separate terminal:**
+
+```powershell
+cd Frontend
+npm ci
+npm start
+```
+
+Open http://localhost:5173 and register a demonstration owner account.
+
+**Run the seeding script in another terminal:**
+
+```powershell
+cd Backend
+.\.venv\Scripts\python.exe seed_demo_data.py
+```
+
+In field `Type DEMO to continue:` enter
+```powershell
+DEMO
+```
+to confirm the operation, followed by the registered owner's email address and password, in other words:
+
+than in field `Existing demo owner email:` enter the email address that was either newly created now or already exists in the current database,
+
+than in field `Password:` enter the password for the account associated with this email address. As the password is entered, the characters may not be displayed - this is normal behavior in Terminal.
+
+Expected output on the first successful run:
+
+```text
+Created: 100
+Skipped: 0
+Completed.
+```
+
+The script preserves existing database records. Running it again skips previously seeded accommodations.
+
+```text
+Created: 0
+Skipped: 100
+Completed.
+```
+
+Use only the local demonstration database. Do not run the script against automated test or production databases.
+
+### 2. Demonstration dataset
+
+The generated dataset contains:
+
+| Parameter | Value |
+|---|---|
+| Accommodations | 100 |
+| Destinations | 12 |
+| Countries | 5 |
+| Accommodation types | 8 |
+| Unique photographs | 30 |
+| Photographs per accommodation | 3–5 |
+| Guest capacity | 1–6 guests |
+| Nightly price | €25–€210 |
+| Accommodation status | Active |
+| Currency | EUR |
+
+### 3. Destinations
+
+| Country | City | Accommodations | Price per night |
+|---|---|---:|---:|
+| Finland | Helsinki | 12 | €85–€200 |
+| Finland | Rovaniemi | 10 | €75–€180 |
+| Finland | Oulu | 8 | €60–€140 |
+| Finland | Kemi | 6 | €55–€110 |
+| Ukraine | Kyiv | 10 | €35–€95 |
+| Ukraine | Konotop | 6 | €25–€65 |
+| Ukraine | Sumy | 6 | €30–€75 |
+| Spain | Valencia | 8 | €60–€150 |
+| Spain | Madrid | 8 | €70–€180 |
+| Spain | Barcelona | 8 | €75–€190 |
+| Japan | Tokyo | 10 | €80–€210 |
+| Mexico | Mexico City | 8 | €45–€130 |
+| **Total** | **12 destinations** | **100** | **€25–€210** |
+
+### 4. Accommodation types
+
+| Type | Guest capacity |
+|---|---:|
+| Cozy Studio | 1–2 |
+| Modern City Apartment | 2–4 |
+| Family Apartment | 4–6 |
+| Bright Loft | 2–3 |
+| Quiet Retreat | 1–3 |
+| Executive Apartment | 2–4 |
+| Compact Apartment | 1–2 |
+| Premium Residence | 3–6 |
+
+Each accommodation includes a unique title, description, destination, nightly price, guest capacity, owner and image gallery.
+
+### 5. Accommodation images
+
+The project contains 30 compressed JPG photographs stored in:
+
+```text
+Frontend/public/images/
+```
+
+Files are named sequentially from `accommodation-01.jpg` to `accommodation-30.jpg`.
+
+Each accommodation receives three to five different photographs:
+
+- One main photograph for accommodation cards.
+- Two to four additional photographs for the accommodation details gallery.
+
+Photographs are reused across demonstration listings, but individual galleries contain no duplicate images.
+
+Image paths are stored in PostgreSQL and delivered to the frontend through the REST API.
+
+### 6. Implementation and purpose
+
+The seeding script uses the existing REST API, JWT authentication and accommodation creation logic. It does not require additional Python dependencies or direct SQL inserts.
+
+The demonstration dataset supports accommodation search, guest capacity filtering, image galleries, booking creation, booking history and cancellation.
+
+All accommodation listings, descriptions and prices are fictional. Photographs are illustrative and do not represent actual bookable properties.
+
+Source of all images and licensing: [unsplash.com](https://unsplash.com/license).
+
+---
+
 ## Full Stack -sovelluskehitys: Frontend
 *(Full Stack Application Development: Frontend)*
 
