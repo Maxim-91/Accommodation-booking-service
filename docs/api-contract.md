@@ -153,10 +153,25 @@ Destination and price presentation filters are handled by the frontend rather th
 | `price_per_night` | decimal |
 | `max_guests` | integer |
 | `amenities` | array |
+| `images` | array of strings |
 | `is_active` | boolean |
 | `created_at` | datetime |
 
 Each amenity contains `id` and `name`.
+
+The `images` field contains an ordered array of image paths. The first element represents the main accommodation photograph.
+
+Example:
+
+```json
+"images": [
+  "/images/accommodation-01.jpg",
+  "/images/accommodation-02.jpg",
+  "/images/accommodation-03.jpg"
+]
+```
+
+An accommodation without photographs returns an empty `images` array.
 
 Exact field requirements and nullable values are defined in OpenAPI.
 
@@ -178,9 +193,17 @@ Illustrative request:
   "price_per_night": 100.00,
   "max_guests": 4,
   "amenity_ids": [],
-  "active": true
+  "images": [
+    "/images/accommodation-01.jpg",
+    "/images/accommodation-02.jpg",
+    "/images/accommodation-03.jpg"
+  ],
+  "is_active": true
 }
 ```
+The `images` field is optional and accepts up to five image paths. If omitted, it defaults to an empty array.
+
+The `amenity_ids` field contains identifiers of existing amenities. An empty array creates an accommodation without assigned amenities.
 
 Successful creation returns HTTP 201.
 
@@ -206,6 +229,13 @@ Authorization: Bearer <access_token>
 ```
 
 Updates an accommodation subject to the backend request schema and authorization rules.
+
+Image update behaviour:
+
+- An `images` array replaces the existing image paths.
+- An empty `images` array removes all existing image paths.
+- Omitting `images` or providing `null` preserves existing image paths.
+- A maximum of five image paths is accepted.
 
 ### Delete Accommodation
 
@@ -322,6 +352,10 @@ Accommodation data must satisfy the backend DTO requirements.
 
 Validation includes positive prices, valid guest capacity and supported field values.
 
+Accommodation creation and update requests accept a maximum of five image paths. Requests exceeding this limit return HTTP 422.
+
+The backend stores image paths as strings. Image file existence and image content are not validated by the accommodation DTO.
+
 ### Booking Validation
 
 Booking requests must satisfy the following conditions:
@@ -390,8 +424,11 @@ Examples:
 | check_out | checkOut |
 | price_per_night | pricePerNight |
 | max_guests | maxGuests |
+| images | images |
 
 Price values are converted into numbers when required for frontend calculations.
+
+Accommodation image paths retain their original order during frontend data mapping. Missing image data defaults to an empty array.
 
 Booking status values are checked during server booking data mapping.
 

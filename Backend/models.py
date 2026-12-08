@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    JSON,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -87,6 +88,12 @@ class Accommodation(Base):
         nullable=True,
     )
     location: Mapped[str] = mapped_column(String(255), nullable=False)
+    images: Mapped[list[str]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list,
+        server_default="[]",
+    )
     price_per_night: Mapped[Decimal] = mapped_column(
         Numeric(10, 2),
         nullable=False,

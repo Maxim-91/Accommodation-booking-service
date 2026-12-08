@@ -142,15 +142,25 @@ The frontend communicates with the backend through the Vite API proxy.
 
 A newly initialized database may not contain accommodation records.
 
-To test the complete booking journey:
+To populate the database and test the complete booking journey:
 
-1. Open Swagger UI.
-2. Register a demonstration accommodation owner.
-3. Authenticate the owner.
-4. Create accommodation records using `POST /api/accommodations/`.
-5. Open the frontend.
-6. Register a separate demonstration traveller.
+1. Open the frontend at http://localhost:5173.
+2. Register a demonstration owner account or use an existing account.
+3. Open a separate terminal and run:
+
+```powershell
+cd Backend
+.\.venv\Scripts\python.exe seed_demo_data.py
+```
+
+4. Enter `DEMO` to confirm the operation.
+5. Enter the demonstration owner's email address and password.
+6. Register a separate demonstration traveller account.
 7. Search for accommodation and create a booking.
+
+The script creates 100 fictional accommodations across 12 destinations, including image galleries and amenities.
+
+For detailed instructions and dataset information, see [Demonstration Data](#demonstration-data).
 
 Use synthetic data only.
 
@@ -198,6 +208,200 @@ PostgreSQL data is preserved in the persistent Docker volume.
 ### Additional documentation
 
 Detailed frontend and backend documentation, architecture descriptions, API specifications, testing instructions and troubleshooting guides are available in the [docs/](docs/) directory.
+
+---
+
+## Demonstration Data
+
+StayBooking provides an automated database seeding script (`Backend/seed_demo_data.py`) that creates 100 fictional accommodations across 12 international destinations, including photographs and amenities.
+
+### 1. Populate the demonstration database
+
+Run the following commands from the project root using PowerShell.
+
+**Start PostgreSQL:**
+
+```powershell
+docker compose up -d db
+```
+
+**Apply database migrations and start the backend:**
+
+```powershell
+cd Backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+**Start the frontend in a separate terminal:**
+
+```powershell
+cd Frontend
+npm ci
+npm start
+```
+
+Open [http://localhost:5173](http://localhost:5173) and register a demonstration owner account or use an existing account.
+
+**Run the seeding script in another terminal:**
+
+```powershell
+cd Backend
+.\.venv\Scripts\python.exe seed_demo_data.py
+```
+
+Enter the requested information:
+
+| Terminal prompt | Input |
+|---|---|
+| `Type DEMO to continue:` | Enter `DEMO` to confirm the operation. |
+| `Existing demo owner email:` | Enter the email address of the registered demonstration owner. |
+| `Password:` | Enter the password associated with this account. |
+
+Password characters may not be displayed while typing. This is normal terminal behaviour.
+
+**Expected output on the first successful run with no existing demonstration records or amenities:**
+
+```text
+Amenities created: 15
+Created: 100
+Updated: 0
+Skipped: 0
+Completed.
+```
+
+**Expected output when updating 100 previously seeded accommodations without amenities:**
+
+```text
+Amenities created: 15
+Created: 0
+Updated: 100
+Skipped: 0
+Completed.
+```
+
+**Expected output on subsequent runs when all demonstration records are complete:**
+
+```text
+Amenities created: 0
+Created: 0
+Updated: 0
+Skipped: 100
+Completed.
+```
+
+The script preserves existing accommodation records, prices, photographs and bookings. Missing amenities and image galleries are added without creating duplicate accommodations. The number of newly created amenities depends on the existing database contents.
+
+When updating previously seeded accommodations, use the original demonstration owner account.
+
+The script is restricted to the local PostgreSQL database `accommodation_db`.
+
+### 2. Demonstration dataset
+
+| Parameter | Value |
+|---|---|
+| Accommodations | 100 |
+| Destinations | 12 |
+| Countries | 5 |
+| Accommodation types | 8 |
+| Unique photographs | 30 |
+| Photographs per accommodation | 3–5 |
+| Available amenities | 15 |
+| Amenities per new accommodation | 6–9 |
+| Guest capacity | 1–6 guests |
+| Nightly price range | €25–€210 |
+| Accommodation status | Active |
+| Currency | EUR |
+
+### 3. Destinations
+
+| Country | City | Accommodations | Price per night |
+|---|---|---:|---:|
+| Finland | Helsinki | 12 | €85–€200 |
+| Finland | Rovaniemi | 10 | €75–€180 |
+| Finland | Oulu | 8 | €60–€140 |
+| Finland | Kemi | 6 | €55–€110 |
+| Ukraine | Kyiv | 10 | €35–€95 |
+| Ukraine | Konotop | 6 | €25–€65 |
+| Ukraine | Sumy | 6 | €30–€75 |
+| Spain | Valencia | 8 | €60–€150 |
+| Spain | Madrid | 8 | €70–€180 |
+| Spain | Barcelona | 8 | €75–€190 |
+| Japan | Tokyo | 10 | €80–€210 |
+| Mexico | Mexico City | 8 | €45–€130 |
+| **Total** | **12 destinations** | **100** | **€25–€210** |
+
+### 4. Accommodation types
+
+| Type | Guest capacity |
+|---|---:|
+| Cozy Studio | 1–2 |
+| Modern City Apartment | 2–4 |
+| Family Apartment | 4–6 |
+| Bright Loft | 2–3 |
+| Quiet Retreat | 1–3 |
+| Executive Apartment | 2–4 |
+| Compact Apartment | 1–2 |
+| Premium Residence | 3–6 |
+
+Each accommodation includes a unique title, description, destination, nightly price, guest capacity, owner, active status, image gallery and amenities.
+
+### 5. Accommodation images
+
+The project contains 30 compressed JPG photographs stored in:
+
+```text
+Frontend/public/images/
+```
+
+Files are named sequentially from `accommodation-01.jpg` to `accommodation-30.jpg`.
+
+Each accommodation receives three to five different photographs:
+
+- One main photograph for accommodation cards.
+- Two to four additional photographs for the accommodation details gallery.
+
+Photographs are reused across demonstration listings without duplicate images within individual galleries.
+
+Image paths are stored in PostgreSQL and delivered to the frontend through the REST API.
+
+**Image source:** [Unsplash](https://unsplash.com/).
+
+**Image licence:** [Unsplash License](https://unsplash.com/license).
+
+### 6. Accommodation amenities
+
+The seeding script creates a catalogue of 15 amenities and assigns six to nine amenities to each new demonstration accommodation.
+
+| Category | Amenities |
+|---|---|
+| Essentials | Wi-Fi, Kitchen, Private bathroom |
+| Comfort | Heating, Air conditioning, TV |
+| Household | Washing machine, Dishwasher, Microwave, Coffee machine |
+| Facilities | Free parking, Balcony, Elevator |
+| Additional | Sauna, Workspace |
+
+Every demonstration accommodation receives Wi-Fi, a kitchen and a private bathroom. Additional amenities vary by accommodation and destination.
+
+Heating or air conditioning is assigned according to the destination. Sauna is available as an optional amenity for accommodations in Finland.
+
+Amenities are stored in PostgreSQL using the existing many-to-many relationship between accommodations and amenities.
+
+### 7. Implementation and purpose
+
+The seeding script uses the existing REST API and JWT authentication to verify the demonstration owner. Accommodations, image paths and amenities are saved through SQLAlchemy in a single database transaction.
+
+No additional Python dependencies or manual SQL inserts are required.
+
+The demonstration dataset supports:
+
+- Accommodation search and guest capacity filtering.
+- Accommodation cards and image galleries.
+- Accommodation details and amenities.
+- Booking creation and confirmation.
+- Booking history and cancellation.
+
+All accommodation listings, descriptions and prices are fictional and intended for educational and demonstration purposes. Photographs are illustrative and do not represent actual bookable properties.
 
 ---
 
@@ -387,7 +591,8 @@ Dependency security checks must be evaluated separately. The implemented securit
 - Concurrent booking requests require additional verification.
 - Playwright E2E testing currently focuses on Chromium.
 - Final accessibility and performance verification must be recorded for the evaluated project revision.
-- Remaining visual improvements are tracked in Issue #34.
+- Accommodation photographs are locally stored illustrative assets.
+- Dynamic accommodation image uploading and management are not implemented.
 
 ---
 
@@ -415,13 +620,17 @@ The rollback procedure is a documented recovery plan and must not be described a
 
 The frontend, backend and PostgreSQL database are integrated.
 
-The application supports accommodation search, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
+The application supports accommodation search, image galleries, amenities, user registration, authentication, booking creation, booking confirmation, booking history and cancellation.
+
+The frontend interface was restored and improved after backend integration in Issue #66.
+
+Issue #69 introduced 30 locally stored accommodation photographs and automated database seeding for 100 fictional accommodations across 12 international destinations, including image galleries and varied amenities.
 
 The documented full-stack verification on 2026-11-30 recorded 219 passing automated tests.
 
-The project includes automated CI workflows and technical documentation covering installation, architecture, API integration, database migrations, testing and accessibility.
+The project includes automated CI workflows and technical documentation covering installation, architecture, API integration, database migrations, demonstration data, testing and accessibility.
 
-The remaining planned development task is visual interface improvement in [Issue #34](https://github.com/Maxim-91/Accommodation-booking-service/issues/34).
+Current limitations are documented in the Known Limitations section.
 
 ---
 

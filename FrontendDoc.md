@@ -141,6 +141,8 @@ The API uses snake_case field names.
 
 Frontend data mapping converts backend responses into structures suitable for presentation.
 
+Accommodation mapping preserves the ordered `images` array returned by the REST API. When image data is unavailable, an empty array is used and the interface displays an appropriate image placeholder.
+
 Runtime validation is implemented for selected response values. Complete runtime schema validation of all API responses is not implemented.
 
 See [API Contract](docs/api-contract.md).
@@ -201,6 +203,23 @@ The accommodation listing supports:
 - Empty results.
 - API error state.
 - Successful results.
+
+### Accommodation Images and Galleries
+
+Accommodation images are stored locally in `Frontend/public/images/`.
+
+The frontend uses image paths retrieved from the backend API:
+
+- Home: destination photographs derived from the accommodation catalogue.
+- Search results: the main photograph of each accommodation.
+- Accommodation details: a responsive gallery displaying up to five photographs.
+- Accommodation details: amenities retrieved from the backend.
+
+The demonstration dataset includes 30 compressed JPG photographs, with three to five photographs and six to nine amenities assigned to each new accommodation.
+
+Accommodation records without photographs display an appropriate placeholder.
+
+Image source and licence: [Unsplash License](https://unsplash.com/license).
 
 ## 10. Booking Management
 
@@ -387,7 +406,9 @@ Dependency security findings must be reviewed separately using appropriate audit
 - No independent ESLint configuration.
 - E2E browser coverage currently focuses on Chromium.
 - Current accessibility and performance regression results require final verification.
-- Visual interface improvements remain tracked in Issue #34.
+- Accommodation photographs are locally stored illustrative assets.
+- Dynamic image uploading and image management are not implemented.
+- Demonstration photographs may be reused across multiple accommodations.
 
 ## 17. Troubleshooting
 
@@ -429,7 +450,21 @@ http://127.0.0.1:8000/health/db
 
 Verify that the database contains active accommodation records.
 
+If the local database is empty, run the demonstration seeding script from the `Backend` directory:
+
+```powershell
+.\.venv\Scripts\python.exe seed_demo_data.py
+```
+
+Follow the instructions in [Demonstration Data](README.md#demonstration-data).
+
 Review the selected search criteria and availability.
+
+### Accommodation Images Are Missing
+
+Verify that the JPG files exist in `Frontend/public/images/` and that the accommodation API response contains valid image paths.
+
+Ensure that the latest database migrations have been applied and that the demonstration seeding script has been executed successfully.
 
 ### Authentication Is Lost After Reload
 

@@ -25,6 +25,8 @@ ChatGPT was used as a development assistant for architecture planning, implement
 | #31 | REST API integration, JWT authentication, data mapping and persistent booking management. | Integration review, automated tests and application behaviour checks. |
 | #32 | Playwright configuration, isolated PostgreSQL test environment, E2E scenarios and CI workflow. | Full-stack automated verification, including 14 passing E2E tests. |
 | #33 | Course requirement review, API contract updates and consolidation of technical documentation. | Review against source code, existing documentation and recorded verification results. |
+| #66 | Frontend UI restoration, responsive styling, booking interface improvements and automated test adjustments. | Source code review, local application checks and automated test execution. |
+| #69 | Accommodation image integration, database migration, API data mapping, demonstration data seeding, amenities and documentation updates. | Source code review, database verification, image gallery checks and automated test execution. |
 
 ## 3. Input Materials
 

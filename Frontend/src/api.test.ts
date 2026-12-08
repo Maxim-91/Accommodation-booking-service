@@ -36,6 +36,32 @@ test("maps accommodation price to a number", () => {
   assert.deepEqual(result.images, []);
 });
 
+
+test("preserves accommodation image paths and order", () => {
+  const images = [
+    "/images/accommodation-01.jpg",
+    "/images/accommodation-02.jpg",
+    "/images/accommodation-03.jpg"
+  ];
+
+  const result = mapAccommodation({
+    id: 1,
+    owner_id: 2,
+    title: "Test Apartment",
+    description: "Test description",
+    location: "Helsinki",
+    price_per_night: "100.00",
+    max_guests: 3,
+    amenities: [],
+    images,
+    is_active: true,
+    created_at: "2026-01-01"
+  });
+
+  assert.deepEqual(result.images, images);
+  assert.equal(result.images[0], images[0]);
+});
+
 test("preserves pending booking status", () => {
   const result = mapServerBooking({
     id: 15,
