@@ -20,6 +20,7 @@ export interface ApiAccommodation {
   location: string;
   price_per_night: string | number;
   max_guests: number;
+  images?: string[];
   amenities: {
     id: number;
     name: string;
@@ -141,7 +142,7 @@ export function mapAccommodation(
     max_guests: item.max_guests,
     amenities: item.amenities ?? [],
     is_active: item.is_active,
-    images: [],
+    images: item.images ?? [],
     rating: 0,
     review_count: 0
   };
