@@ -1,6 +1,8 @@
-"""Seed 100 fictional apartments through the local StayBooking REST API."""
+"""Seed 100 fictional apartments and amenities in the local demo database."""
 import json
 import random
+import re
+from decimal import Decimal
 from getpass import getpass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -60,39 +62,119 @@ def build_records():
                 'location': city,
                 'price_per_night': rng.randint(low, high),
                 'max_guests': rng.randint(min_guests, max_guests),
-                'amenity_ids': [], 'is_active': True, 'images': gallery,
+                'is_active': True, 'images': gallery,
             })
     assert len(records) == 100
     return records
 
 
+AMENITIES = [
+    'Wi-Fi', 'Kitchen', 'Private bathroom', 'Heating', 'Air conditioning',
+    'TV', 'Washing machine', 'Free parking', 'Balcony', 'Sauna',
+    'Dishwasher', 'Workspace', 'Elevator', 'Coffee machine', 'Microwave',
+]
+FINNISH_CITIES = {'Helsinki', 'Rovaniemi', 'Oulu', 'Kemi'}
+WARM_CITIES = {'Mexico City', 'Valencia', 'Madrid', 'Barcelona', 'Tokyo'}
+MARKER = re.compile(r'\[DEMO69-(\d{3})\]$')
+
+
+def marker(title):
+    match = MARKER.search(title)
+    return match.group(1) if match else None
+
+
+def amenity_names(record):
+    rng = random.Random(marker(record['title']))
+    selected = {'Wi-Fi', 'Kitchen', 'Private bathroom'}
+    city = record['location']
+    selected.add('Air conditioning' if city in WARM_CITIES else 'Heating')
+    optional = AMENITIES[5:].copy()
+    if city not in FINNISH_CITIES:
+        optional.remove('Sauna')
+    selected.update(rng.sample(optional, rng.randint(2, 5)))
+    return selected
+
+
 def main():
+    from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
+    from database import SessionLocal, engine
+    from models import Accommodation, Amenity, User
+
+    if (engine.url.get_backend_name() != 'postgresql'
+            or engine.url.host not in {'localhost', '127.0.0.1'}
+            or engine.url.database != 'accommodation_db'):
+        raise RuntimeError('Only local PostgreSQL accommodation_db is allowed.')
+    if not hasattr(Accommodation, 'images'):
+        raise RuntimeError('Add the images model field and apply migrations first.')
     records = build_records()
-    print('StayBooking: 100 fictional apartments, 12 destinations.')
-    print('Target: ' + BASE_URL)
-    print('Ensure the running backend uses your local demonstration database, NOT a test or production database.')
+    print('StayBooking: 100 fictional apartments, 12 destinations, 15 amenities.')
+    print('Database: ' + engine.url.database)
     if input('Type DEMO to continue: ').strip() != 'DEMO':
         print('Cancelled. No changes made.')
         return
     email = input('Existing demo owner email: ').strip()
-    token = api('/api/auth/login', 'POST', {'email': email, 'password': getpass('Password: ')})['access_token']
+    # Authenticate using the existing backend, then write locally in one transaction.
+    token = api('/api/auth/login', 'POST', {
+        'email': email, 'password': getpass('Password: ')
+    })['access_token']
     owner = api('/api/auth/me', token=token)
-    existing = api('/api/accommodations/')
-    # Stable markers avoid duplicates even if a listing's descriptive title changes.
-    markers = {item['title'].rsplit('[DEMO69-', 1)[-1] for item in existing if '[DEMO69-' in item['title']}
-    created = skipped = 0
-    for record in records:
-        marker = record['title'].rsplit('[DEMO69-', 1)[-1]
-        if marker in markers:
-            skipped += 1
-            continue
-        result = api('/api/accommodations/', 'POST', record, token)
-        if result.get('images') != record['images'] or result.get('owner_id') != owner['id']:
-            raise RuntimeError('API did not return expected images or owner. Check backend before continuing.')
-        markers.add(marker)
-        created += 1
-        print(f"Created {result['id']}: {record['title']}")
-    print(f'Created: {created}\nSkipped: {skipped}\nCompleted.')
+    with SessionLocal.begin() as db:
+        local_owner = db.get(User, owner['id'])
+        if local_owner is None or local_owner.email != owner['email']:
+            raise RuntimeError('Backend owner does not match the local database.')
+        existing = {}
+        for item in db.scalars(select(Accommodation).options(
+                selectinload(Accommodation.amenities))).all():
+            key = marker(item.title)
+            if key is None:
+                continue
+            if key in existing:
+                raise RuntimeError(f'Duplicate demo marker: {key}')
+            existing[key] = item
+        for record in records:
+            item = existing.get(marker(record['title']))
+            if item is not None and item.owner_id != local_owner.id:
+                raise RuntimeError('Use the original demonstration owner account.')
+        catalogue = {a.name: a for a in db.scalars(select(Amenity)).all()}
+        amenities_created = 0
+        for name in AMENITIES:
+            if name not in catalogue:
+                catalogue[name] = Amenity(name=name)
+                db.add(catalogue[name])
+                amenities_created += 1
+        db.flush()
+        created = updated = skipped = 0
+        for record in records:
+            key = marker(record['title'])
+            item = existing.get(key)
+            if item is None:
+                item = Accommodation(
+                    owner_id=local_owner.id,
+                    title=record['title'], description=record['description'],
+                    location=record['location'],
+                    price_per_night=Decimal(record['price_per_night']),
+                    max_guests=record['max_guests'], is_active=True,
+                    images=record['images'],
+                    amenities=[catalogue[n] for n in sorted(amenity_names(record))],
+                )
+                db.add(item)
+                created += 1
+            else:
+                # Preserve existing prices, images, ownership and bookings.
+                current = {a.name for a in item.amenities}
+                missing = amenity_names(record) - current
+                changed = bool(missing)
+                item.amenities.extend(catalogue[n] for n in sorted(missing))
+                if not item.images:
+                    item.images = record['images']
+                    changed = True
+                if changed:
+                    updated += 1
+                else:
+                    skipped += 1
+    print(f'Amenities created: {amenities_created}')
+    print(f'Created: {created}\nUpdated: {updated}\nSkipped: {skipped}\nCompleted.')
 
 
 if __name__ == '__main__':
