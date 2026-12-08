@@ -235,7 +235,16 @@ function Home() {
                   encodeURIComponent(location)
                 }
               >
-                <Photo alt={location} />
+                <Photo
+                  src={
+                    accommodations.find(
+                      item =>
+                        item.location.trim() === location &&
+                        item.images.length > 0
+                    )?.images[0]
+                  }
+                  alt={location}
+                />
 
                 <strong>{location}</strong>
               </Link>
@@ -762,7 +771,7 @@ function Details() {
         key={a.id}
       >
         {a.images.length > 0 ? (
-          a.images.slice(0, 4).map((src, i) => (
+          a.images.slice(0, 5).map((src, i) => (
             <Photo
               key={i}
               src={src}
