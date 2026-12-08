@@ -94,6 +94,7 @@ class AccommodationService:
             price_per_night=request.price_per_night,
             max_guests=request.max_guests,
             amenities=amenities,
+            images=request.images,
             is_active=request.is_active,
             owner_id=owner_id,
         )
@@ -122,6 +123,9 @@ class AccommodationService:
         accommodation.max_guests = request.max_guests
         accommodation.amenities = amenities
         accommodation.is_active = request.is_active
+
+        if request.images is not None:
+            accommodation.images = request.images
 
         try:
             self._repository.commit()
