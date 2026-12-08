@@ -209,193 +209,255 @@ export function BookingForm() {
     }
   }
 
+
   return (
-    <>
+    <section className="booking-page">
       <Link
         className="back"
-        to={ `/accommodations/${accommodation.id}` + (params.toString() ? `?${params.toString()}` : "") } >
+        to={
+          `/accommodations/${accommodation.id}` +
+          (params.toString()
+            ? `?${params.toString()}`
+            : "")
+        }
+      >
         ← Back to accommodation
       </Link>
 
-      <h1>Complete your booking</h1>
+      <div className="booking-steps" aria-label="Booking progress">
+        <span>1. Choose accommodation</span>
+        <span aria-current="step">2. Your booking</span>
+        <span>3. Confirmation</span>
+      </div>
 
-      <div className="detail-layout">
+      <div className="booking-heading">
+        <h1>Complete your booking</h1>
+        <p>Review your stay and confirm your reservation.</p>
+      </div>
+
+      <div className="booking-layout">
         <form
-          className="panel"
+          className="booking-form"
           onSubmit={handleSubmit}
           aria-busy={submitting}
         >
-          <h2>Your stay</h2>
+          <section className="panel booking-section">
+            <h2>Your stay</h2>
 
-          <label htmlFor="check-in">
-            Check-in
-          </label>
+            <div className="booking-fields">
+              <label htmlFor="check-in">
+                Check-in
 
-          <input
-            id="check-in"
-            type="date"
-            min={todayLocal()}
-            value={checkIn}
-            onChange={event =>
-              setCheckIn(event.target.value)
-            }
-            disabled={submitting}
-            required
-          />
+                <input
+                  id="check-in"
+                  type="date"
+                  min={todayLocal()}
+                  value={checkIn}
+                  onChange={event =>
+                    setCheckIn(event.target.value)
+                  }
+                  disabled={submitting}
+                  required
+                />
+              </label>
 
-          <label htmlFor="check-out">
-            Check-out
-          </label>
+              <label htmlFor="check-out">
+                Check-out
 
-          <input
-            id="check-out"
-            type="date"
-            min={checkIn || todayLocal()}
-            value={checkOut}
-            onChange={event =>
-              setCheckOut(event.target.value)
-            }
-            disabled={submitting}
-            required
-          />
+                <input
+                  id="check-out"
+                  type="date"
+                  min={checkIn || todayLocal()}
+                  value={checkOut}
+                  onChange={event =>
+                    setCheckOut(event.target.value)
+                  }
+                  disabled={submitting}
+                  required
+                />
+              </label>
 
-          <label htmlFor="guests">
-            Guests
-          </label>
+              <label htmlFor="guests" className="full-width">
+                Guests
 
-          <input
-            id="guests"
-            type="number"
-            min={1}
-            max={accommodation.max_guests}
-            value={guests}
-            onChange={event =>
-              setGuests(
-                Number(event.target.value)
-              )
-            }
-            disabled={submitting}
-            required
-          />
-
-          {validDates && validGuests && (
-            <div role="status">
-              {availability.loading
-                ? "Checking availability..."
-                : availability.error
-                  ? "Unable to check availability."
-                  : available
-                    ? "Available for your selected dates."
-                    : "Unavailable for your selected dates."}
+                <input
+                  id="guests"
+                  type="number"
+                  min={1}
+                  max={accommodation.max_guests}
+                  value={guests}
+                  onChange={event =>
+                    setGuests(Number(event.target.value))
+                  }
+                  disabled={submitting}
+                  required
+                />
+              </label>
             </div>
-          )}
 
-          {availability.error && (
-            <>
-              <p role="alert">
-                {availability.error}
-              </p>
-
-              <button
-                type="button"
-                onClick={() =>
-                  void availability.reload()
+            {validDates && validGuests && (
+              <div
+                role="status"
+                className={
+                  "booking-notice " +
+                  (availability.loading
+                    ? ""
+                    : availability.error || !available
+                      ? "availability-error"
+                      : "availability-success")
                 }
               >
-                Try again
-              </button>
-            </>
-          )}
+                {availability.loading
+                  ? "Checking availability..."
+                  : availability.error
+                    ? "Unable to check availability."
+                    : available
+                      ? "Available for your selected dates."
+                      : "Unavailable for your selected dates."}
+              </div>
+            )}
 
-          <h2>Guest information</h2>
+            {availability.error && (
+              <>
+                <p className="field-error" role="alert">
+                  {availability.error}
+                </p>
 
-          <p>{user?.full_name}</p>
-          <p>{user?.email}</p>
+                <button
+                  type="button"
+                  className="button-secondary"
+                  onClick={() => void availability.reload()}
+                >
+                  Try again
+                </button>
+              </>
+            )}
+          </section>
 
-          <h2>Payment information</h2>
+          <section className="panel booking-section">
+            <h2>Guest information</h2>
 
-          <p>
-            This is an educational service.
-            No real payment is required.
-          </p>
+            <dl className="booking-summary-list">
+              <div>
+                <dt>Full name</dt>
+                <dd>{user?.full_name}</dd>
+              </div>
 
-          <label>
-            <input
-              type="checkbox"
-              checked={accepted}
-              onChange={event =>
-                setAccepted(
-                  event.target.checked
-                )
+              <div>
+                <dt>Email address</dt>
+                <dd>{user?.email}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="panel booking-section">
+            <h2>Payment information</h2>
+
+            <p className="notice">
+              This is an educational service.
+              No real payment is required.
+            </p>
+
+            <label className="booking-checkbox">
+              <input
+                type="checkbox"
+                checked={accepted}
+                onChange={event =>
+                  setAccepted(event.target.checked)
+                }
+                disabled={submitting}
+              />
+
+              <span>
+                I acknowledge the booking information.
+              </span>
+            </label>
+
+            {error && (
+              <p className="field-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="button confirm-booking-button"
+              disabled={
+                submitting ||
+                !validDates ||
+                !validGuests ||
+                !accepted ||
+                availability.loading ||
+                Boolean(availability.error) ||
+                !available
               }
-              disabled={submitting}
-            />
-
-            I acknowledge the booking information.
-          </label>
-
-          {error && (
-            <p role="alert">{error}</p>
-          )}
-
-          <button
-            type="submit"
-            className="button"
-            disabled={
-              submitting ||
-              !validDates ||
-              !validGuests ||
-              !accepted ||
-              availability.loading ||
-              Boolean(availability.error) ||
-              !available
-            }
-          >
-            {submitting
-              ? "Submitting booking..."
-              : "Confirm booking"}
-          </button>
+            >
+              {submitting
+                ? "Submitting booking..."
+                : "Confirm booking"}
+            </button>
+          </section>
         </form>
 
-        <aside className="panel booking">
+        <aside className="panel booking-summary">
           <h2>Booking summary</h2>
-
-          <h3>{accommodation.title}</h3>
-
-          <p>{accommodation.location}</p>
 
           {accommodation.images[0] ? (
             <img
+              className="booking-summary-image"
               src={accommodation.images[0]}
               alt={accommodation.title}
             />
           ) : (
-            <p>Image unavailable</p>
+            <div className="photo-fallback booking-summary-image">
+              Image unavailable
+            </div>
           )}
 
-          <p>
+          <h3>{accommodation.title}</h3>
+          <p>{accommodation.location}</p>
+
+          <p className="muted">
             {accommodation.review_count > 0
               ? `${accommodation.rating.toFixed(1)} / 10`
               : "Not rated yet"}
           </p>
 
-          <p>
-            {money(
-              accommodation.price_per_night
-            )} per night
-          </p>
+          <hr />
 
-          <p>{nights} nights</p>
+          <dl className="booking-summary-list">
+            <div>
+              <dt>Check-in</dt>
+              <dd>{checkIn || "Not selected"}</dd>
+            </div>
 
-          <p>{guests} guests</p>
+            <div>
+              <dt>Check-out</dt>
+              <dd>{checkOut || "Not selected"}</dd>
+            </div>
 
-          <h3>Estimated total</h3>
+            <div>
+              <dt>Price per night</dt>
+              <dd>{money(accommodation.price_per_night)}</dd>
+            </div>
 
-          <strong className="big-price">
-            {money(total)}
-          </strong>
+            <div>
+              <dt>Nights</dt>
+              <dd>{nights}</dd>
+            </div>
+
+            <div>
+              <dt>Guests</dt>
+              <dd>{guests}</dd>
+            </div>
+          </dl>
+
+          <div className="booking-total">
+            <span>Estimated total</span>
+            <strong>{money(total)}</strong>
+          </div>
         </aside>
       </div>
-    </>
+    </section>
   );
 }
