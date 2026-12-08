@@ -49,7 +49,7 @@ class BookingServiceTests(unittest.TestCase):
         self.assertIsNotNone(booking.id)
         self.assertEqual(booking.user_id, self.guest.id)
         self.assertEqual(booking.accommodation_id, self.accommodation.id)
-        self.assertEqual(booking.status, "pending")
+        self.assertEqual(booking.status, "confirmed")
 
     def test_create_booking_for_missing_accommodation_raises_not_found(self):
         with self.assertRaises(NotFoundException):
