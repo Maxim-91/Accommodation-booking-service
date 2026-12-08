@@ -67,7 +67,7 @@ class BookingDatabaseIntegrationTests(unittest.TestCase):
         with self.session_local() as verification_session:
             persisted = verification_session.get(Booking, booking_id)
             self.assertIsNotNone(persisted)
-            self.assertEqual(persisted.status, "pending")
+            self.assertEqual(persisted.status, "confirmed")
             self.assertEqual(persisted.user_id, self.guest_id)
             self.assertEqual(persisted.accommodation_id, self.accommodation_id)
 

@@ -47,7 +47,7 @@ class BookingsApiTests(ApiTestCaseMixin, unittest.TestCase):
         response = self.create_booking()
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["user_id"], self.guest.id)
-        self.assertEqual(response.json()["status"], "pending")
+        self.assertEqual(response.json()["status"], "confirmed")
 
     def test_create_booking_with_invalid_dates_returns_422(self):
         response = self.create_booking(

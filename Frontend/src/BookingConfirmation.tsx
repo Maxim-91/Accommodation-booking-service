@@ -92,78 +92,146 @@ export function BookingConfirmation() {
         ? "Booking confirmed"
         : "Booking request received";
 
+
   return (
-    <section className="panel">
-      <h1>{heading}</h1>
+    <section className="confirmation-page">
+      <div className="panel confirmation-header">
+        <div
+          className={
+            "confirmation-icon" +
+            (booking.status === "cancelled"
+              ? " confirmation-icon-cancelled"
+              : booking.status === "pending"
+                ? " confirmation-icon-pending"
+                : "")
+          }
+          aria-hidden="true"
+        >
+          {booking.status === "cancelled"
+            ? "×"
+            : booking.status === "pending"
+              ? "…"
+              : "✓"}
+        </div>
 
-      <p role="status">
-        Booking status: {booking.status}
-      </p>
+        <h1>{heading}</h1>
 
-      <p>
-        Booking reference: #{booking.id}
-      </p>
+        <p role="status">
+          Booking status: {booking.status}
+        </p>
 
-      <h2>
-        {accommodation?.title ||
-          `Accommodation #${booking.accommodationId}`}
-      </h2>
+        <div className="booking-reference">
+          <span>Booking reference</span>
+          <strong>#{booking.id}</strong>
+        </div>
 
-      {accommodation && (
-        <p>{accommodation.location}</p>
-      )}
+        <p>
+          Your reservation is stored in the booking system.
+        </p>
+      </div>
 
-      <h2>Reservation details</h2>
+      <div className="confirmation-grid">
+        <article className="panel confirmation-card">
+          <h2>Accommodation</h2>
 
-      <dl>
-        <dt>Check-in</dt>
-        <dd>{booking.checkIn}</dd>
+          {accommodation?.images[0] ? (
+            <img
+              className="confirmation-image"
+              src={accommodation.images[0]}
+              alt={accommodation.title}
+            />
+          ) : (
+            <div className="photo-fallback confirmation-image">
+              Image unavailable
+            </div>
+          )}
 
-        <dt>Check-out</dt>
-        <dd>{booking.checkOut}</dd>
+          <h3>
+            {accommodation?.title ||
+              `Accommodation #${booking.accommodationId}`}
+          </h3>
 
-        <dt>Nights</dt>
-        <dd>{nights}</dd>
+          {accommodation && (
+            <p>{accommodation.location}</p>
+          )}
 
-        <dt>Guests</dt>
-        <dd>{booking.guests}</dd>
+          <hr />
 
-        <dt>Guest name</dt>
-        <dd>{user?.full_name}</dd>
+          <h2>Reservation details</h2>
 
-        <dt>Email</dt>
-        <dd>{user?.email}</dd>
+          <dl className="booking-summary-list">
+            <div>
+              <dt>Check-in</dt>
+              <dd>{booking.checkIn}</dd>
+            </div>
 
-        {accommodation && (
-          <>
-            <dt>Estimated total</dt>
-            <dd>
-              {money(
-                nights *
-                accommodation.price_per_night
-              )}
-            </dd>
-          </>
-        )}
-      </dl>
+            <div>
+              <dt>Check-out</dt>
+              <dd>{booking.checkOut}</dd>
+            </div>
 
-      <p>
-        Your reservation is stored in the
-        booking system.
-      </p>
+            <div>
+              <dt>Nights</dt>
+              <dd>{nights}</dd>
+            </div>
 
-      <Link
-        className="button"
-        to="/my-bookings"
-      >
-        View my bookings
-      </Link>
+            <div>
+              <dt>Guests</dt>
+              <dd>{booking.guests}</dd>
+            </div>
+          </dl>
+        </article>
 
-      {" "}
+        <article className="panel confirmation-card">
+          <h2>Guest information</h2>
 
-      <Link to="/">
-        Back to home
-      </Link>
+          <dl className="booking-summary-list">
+            <div>
+              <dt>Guest name</dt>
+              <dd>{user?.full_name}</dd>
+            </div>
+
+            <div>
+              <dt>Email</dt>
+              <dd>{user?.email}</dd>
+            </div>
+          </dl>
+
+          <hr />
+
+          <h2>Payment information</h2>
+
+          <p>No real payment is required.</p>
+
+          {accommodation && (
+            <div className="booking-total">
+              <span>Estimated total</span>
+
+              <strong>
+                {money(
+                  nights * accommodation.price_per_night
+                )}
+              </strong>
+            </div>
+          )}
+        </article>
+      </div>
+
+      <div className="confirmation-actions">
+        <Link
+          className="button"
+          to="/my-bookings"
+        >
+          View my bookings
+        </Link>
+
+        <Link
+          className="button button-secondary"
+          to="/"
+        >
+          Back to home
+        </Link>
+      </div>
     </section>
   );
 }

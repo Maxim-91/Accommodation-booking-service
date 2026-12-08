@@ -59,7 +59,15 @@ function Photo({ src, alt }: { src?: string; alt: string }) {
     );
   }
 
-  return <img src={src} alt={alt} onError={() => setFailed(true)} />;
+  return (
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+  );
 }
 
 function SearchForm() {
@@ -774,8 +782,8 @@ function Details() {
       </div>
 
       <div className="detail-layout">
-        <section>
-          <h2>About this property</h2>
+          <section className="panel property-description">
+            <h2>About this property</h2>
 
           <p>
             {a.description ||

@@ -152,10 +152,21 @@ test(
         });
 
         await expect(
-          summary.getByText("3 nights", {
+          summary.getByText("Nights", {
             exact: true
           })
         ).toBeVisible();
+
+        await expect(
+          summary
+            .locator("dl > div")
+            .filter({
+              has: page.getByText("Nights", {
+                exact: true
+              })
+            })
+            .locator("dd")
+        ).toHaveText("3");
 
         await expect(
           summary.getByText("€300.00", {
@@ -190,32 +201,41 @@ test(
 
         expect(response.status()).toBe(201);
 
-        const result: TestBooking =
-          await response.json();
+        const result: TestBooking = await response.json();
 
-        expect(result.accommodation_id)
-          .toBe(accommodation.id);
-
+        expect(result.accommodation_id).toBe(accommodation.id);
         expect(result.check_in).toBe(checkIn);
         expect(result.check_out).toBe(checkOut);
         expect(result.guests).toBe(2);
+        expect(result.status).toBe("confirmed");
 
-        expect([
-          "pending",
-          "confirmed"
-        ]).toContain(result.status);
-
-        await expect(page).toHaveURL(
-          new RegExp(
-            `/booking-confirmation/${result.id}$`
-          )
-        );
+        await expect(page).toHaveURL(new RegExp(`/booking-confirmation/${result.id}$`));
 
         await expect(
-          page.getByText(
-            `Booking reference: #${result.id}`,
-            { exact: true }
-          )
+          page.locator(".booking-reference")
+            .getByText("Booking reference", {
+              exact: true
+            })
+        ).toBeVisible();
+
+        await expect(
+          page.locator(".booking-reference")
+            .getByText(`#${result.id}`, {
+              exact: true
+            })
+        ).toBeVisible();
+
+        await expect(
+          page.getByRole("heading", {
+            name: "Booking confirmed",
+            exact: true
+          })
+        ).toBeVisible();
+
+        await expect(
+          page.getByText("Booking status: confirmed", {
+            exact: true
+          })
         ).toBeVisible();
 
         return result;
@@ -238,10 +258,23 @@ test(
         );
 
         await expect(
-          page.getByText(
-            `Booking reference: #${booking.id}`,
-            { exact: true }
-          )
+          page.locator(".booking-reference")
+            .getByText("Booking reference", {
+              exact: true
+            })
+        ).toBeVisible();
+
+        await expect(
+          page.locator(".booking-reference")
+            .getByText(`#${booking.id}`, {
+              exact: true
+            })
+        ).toBeVisible();
+
+        await expect(
+          page.getByText("Booking status: confirmed", {
+            exact: true
+          })
         ).toBeVisible();
       }
     );

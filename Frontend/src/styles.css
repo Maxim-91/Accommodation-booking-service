@@ -1,11 +1,14 @@
 :root {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  color: #0b1c30;
-  background: #f8f9ff;
+  color: #0f172a;
+  background: #f8fafc;
   line-height: 1.6;
+
   --primary: #006194;
-  --muted: #3f4850;
+  --muted: #475569;
   --surface: #ffffff;
+  --border: #e2e8f0;
+  --surface-soft: #f1f5f9;
 }
 
 * {
@@ -94,9 +97,11 @@ header {
 .header-inner,
 main,
 footer {
+  width: 100%;
   max-width: 1280px;
-  margin: auto;
-  padding: 24px clamp(16px, 4vw, 48px);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 24px clamp(16px, 3vw, 48px);
 }
 
 .header-inner {
@@ -159,10 +164,30 @@ p {
 }
 
 .hero {
-  padding: 64px 24px;
+  min-width: 0;
+  padding: clamp(32px, 5vw, 72px)
+           clamp(16px, 3vw, 32px);
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: #eff4ff;
+  background: linear-gradient(
+    135deg,
+    #eff6ff 0%,
+    #f8fafc 100%
+  );
   text-align: center;
+}
+
+.hero h1 {
+  max-width: 800px;
+  margin: 0 auto 16px;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.2;
+}
+
+.hero > p:not(.eyebrow) {
+  max-width: 640px;
+  margin-inline: auto;
+  font-size: 16px;
 }
 
 .eyebrow {
@@ -174,14 +199,23 @@ p {
 
 .search {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 0.7fr auto;
+  grid-template-columns:
+    minmax(0, 1.6fr)
+    minmax(0, 1.2fr)
+    minmax(0, 1.2fr)
+    minmax(0, 0.9fr)
+    auto;
+
   align-items: end;
-  gap: 12px;
-  margin: 24px 0;
-  padding: 18px;
+  gap: 16px;
+  min-width: 0;
+  margin: 28px 0 0;
+  padding: 20px;
+
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 4px 18px #0b1c3010;
+  background: var(--surface);
+  box-shadow: 0 4px 16px #0f172a08;
   text-align: left;
 }
 
@@ -195,14 +229,29 @@ p {
 
 .search input,
 .search select {
+  display: block;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px;
-  border: 1px solid #707881;
-  border-radius: 6px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
   background: #ffffff;
-  color: #0b1c30;
+  color: #0f172a;
+
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.search input[type="date"] {
+  padding-inline: 8px;
+}
+
+.search button {
+  min-height: 48px;
+  white-space: normal;
 }
 
 .error {
@@ -226,9 +275,14 @@ p {
 .panel,
 .property,
 .benefits article {
+  min-width: 0;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 3px 16px #0b1c300b;
+  background: var(--surface);
+
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 4px 12px rgba(15, 23, 42, 0.03);
 }
 
 .destination {
@@ -280,24 +334,59 @@ p {
 
 .property {
   display: grid;
-  grid-template-columns: minmax(140px, 28%) minmax(0, 1fr) minmax(125px, 20%);
-  gap: 16px;
-  margin-bottom: 16px;
+  grid-template-columns:
+    minmax(0, 30%)
+    minmax(0, 1fr)
+    minmax(0, 23%);
+
+  align-items: stretch;
+  gap: 20px;
+  margin-bottom: 20px;
   padding: 16px;
+
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.property-info {
+  min-width: 0;
+}
+
+.property-info h2 {
+  line-height: 1.4;
+}
+
+.property-info h2 a {
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.property-info h2 a:hover {
+  color: var(--primary);
+  text-decoration: underline;
 }
 
 .property-photo {
   display: block;
   min-width: 0;
-  min-height: 190px;
+  align-self: start;
+  border-radius: 10px;
 }
 
 .property img,
 .property .photo-fallback {
-  height: 100%;
-  min-height: 190px;
-  border-radius: 8px;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.property .photo-fallback {
+  display: grid;
+  place-items: center;
 }
 
 .property h2 {
@@ -390,7 +479,15 @@ small {
 }
 
 .gallery:has(> :only-child) {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
+}
+
+.gallery > :only-child {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  width: 100%;
+  height: clamp(180px, 30vw, 360px);
 }
 
 .detail-layout {
@@ -418,11 +515,30 @@ img {
 .photo-fallback {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 8px;
+
+  min-width: 0;
   min-height: 100px;
-  padding: 12px;
-  background: #dce9ff;
-  color: #3f4850;
+  padding: 16px;
+
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #475569;
+
+  font-size: 13px;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.photo-fallback::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 32px;
+
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E");
 }
 
 footer {
@@ -2279,4 +2395,313 @@ textarea[aria-invalid="true"],
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   Issue #66 — Integrated frontend UI restoration
+========================================== */
+
+button,
+.button {
+  max-width: 100%;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  border-radius: 10px;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.search > *,
+.booking-fields > *,
+.booking-layout > *,
+.confirmation-grid > *,
+.booking-summary-list > div > *,
+.my-booking-card > *,
+.my-booking-heading > *,
+.my-booking-details > *,
+.my-booking-price > *,
+.property > *,
+.price,
+.property-description {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.price strong,
+.big-price,
+.booking-total strong,
+.my-booking-price strong {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.price {
+  gap: 8px;
+}
+
+.price .button,
+.booking .button {
+  width: 100%;
+}
+
+.property-description h2:not(:first-child) {
+  margin-top: 28px;
+}
+
+.property-description p {
+  overflow-wrap: anywhere;
+}
+
+.booking-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.booking-form label,
+.booking-summary,
+.confirmation-card {
+  min-width: 0;
+}
+
+.booking-form input:not([type="checkbox"]),
+.booking-form select,
+.booking-form textarea {
+  max-width: 100%;
+  min-height: 48px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.booking-checkbox span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-summary-image,
+.confirmation-image {
+  margin-bottom: 16px;
+}
+
+.booking-summary-list dt,
+.booking-summary-list dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-notice {
+  margin-top: 16px;
+}
+
+.my-bookings-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.booking-status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.booking-stat .stat-pending {
+  color: #92400e;
+}
+
+.confirmation-icon.confirmation-icon-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.booking-status {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.my-bookings-filters {
+  flex-wrap: wrap;
+}
+
+.my-booking-details dd {
+  overflow-wrap: anywhere;
+}
+
+.my-booking-actions > * {
+  max-width: 100%;
+}
+
+.auth-field input {
+  max-width: 100%;
+}
+
+.password-input-wrapper {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.password-toggle {
+  min-width: 64px;
+}
+
+/* Desktop and compact laptop */
+
+@media (max-width: 1200px) {
+  .search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search > button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .property {
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  }
+
+  .price {
+    grid-column: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .destinations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-summary {
+    position: static;
+    grid-row: auto;
+  }
+
+  .my-bookings-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+  .header-inner {
+    gap: 12px;
+  }
+
+  .header-inner > nav {
+    gap: 12px;
+  }
+
+  .hero {
+    padding: 28px 16px;
+  }
+
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .search input,
+  .search select {
+    font-size: 16px;
+  }
+
+  .listing,
+  .detail-layout,
+  .property,
+  .booking-layout,
+  .booking-fields,
+  .confirmation-grid,
+  .my-booking-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .property-photo {
+    height: auto;
+    min-height: 0;
+  }
+
+  .property img,
+  .property .photo-fallback {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .price {
+    grid-column: auto;
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .price .button {
+    width: 100%;
+  }
+
+  .booking-summary {
+    position: static;
+    grid-row: auto;
+  }
+
+  .booking-steps {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Small mobile */
+
+@media (max-width: 420px) {
+  .destinations,
+  .my-bookings-stats,
+  .my-booking-details,
+  .filter-form fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel,
+  .booking-section,
+  .booking-summary,
+  .confirmation-card,
+  .property {
+    padding: 16px;
+  }
+
+  .destination img,
+  .destination .photo-fallback {
+    height: 150px;
+  }
+
+  .booking-summary-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .booking-summary-list dd {
+    text-align: left;
+  }
+
+  .my-booking-actions > *,
+  .confirmation-actions > * {
+    width: 100%;
+  }
+
+  .auth-panel {
+    padding: 20px 16px;
+  }
 }
